@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+// Unauthenticated smoke tests that need only the app and Supabase env placeholders.
+test("redirects the root to the default locale", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/vi\/login/);
+});
+
+test("login page renders in Vietnamese and English", async ({ page }) => {
+  await page.goto("/vi/login");
+  await expect(page.getByRole("heading", { name: "Đăng nhập DailyPilot" })).toBeVisible();
+  await page.goto("/en/login");
+  await expect(page.getByRole("heading", { name: "Sign in to DailyPilot" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+});
+
+test("protected routes redirect to login and keep the destination", async ({ page }) => {
+  await page.goto("/en/wallets");
+  await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fwallets/);
+});
+
+test("exposes an installable manifest", async ({ request }) => {
+  const response = await request.get("/manifest.webmanifest");
+  expect(response.ok()).toBe(true);
+  const manifest = await response.json();
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+});
+
+test("API requires authentication and never caches", async ({ request }) => {
+  const response = await request.get("/api/v1/export");
+  expect(response.status()).toBe(401);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
+
+test("sign-out rejects cross-origin requests", async ({ request }) => {
+  const response = await request.post("/auth/signout", {
+    headers: { origin: "https://evil.example" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(403);
+});

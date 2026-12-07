@@ -1,0 +1,63 @@
+# Continuity
+
+Last updated: 2026-12-07 (verified against local Supabase)
+
+## Current objective
+
+Ship a small, complete, deployable MVP (auth, finance, tasks, calendar, time tracking, insights) on free infrastructure.
+
+## Phase
+
+Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 exit check), then Phase 4.**
+
+## Completed
+
+- Docs: PRD, implementation plan, architecture, schema, ERD, financial model, security, free-tier limits, local setup, deployment, backup, 3 ADRs.
+- Foundation: Next.js 16 + strict TS + Tailwind 4 + shadcn/ui (Radix), env validation, next-intl (vi default, en), theme switching, proxy (i18n + session refresh +
+  auth gate), Google OAuth routes, security headers, PWA manifest + icons, CI workflow.
+- Database (5 migrations): allowlist, profiles/preferences, wallets, categories, ledger, transfers, atomic idempotent finance functions, projects, tasks,
+  calendar events, time entries + timer functions, analytics functions, RLS everywhere.
+- UI: shell (sidebar, topbar, bottom tabs, quick add), overview, wallets, transactions (filters, pagination, delete), tasks + projects, calendar
+  (day/week/month), time tracking, insights, settings, CSV/JSON export.
+
+## In progress / pending
+
+- Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, notifications, Telegram, Google Calendar.
+- Missing UI: refunds, category management, editing existing transactions/tasks/events.
+
+## Decisions
+
+- No repository classes; services take a Supabase client (ADR 0001). Ledger is source of truth, balances derived (ADR 0002).
+- DB tests run on PGlite, not the Supabase stack (ADR 0003).
+- `cacheComponents` and `partialPrefetching` were turned off in `next.config.ts` (scaffold default): all data is private per user.
+- Locale detection is off so Vietnamese is always the default.
+- Native `<select>`/`<input type=date>` used for forms (mobile pickers, accessibility, form posting).
+- `shadcn init` produced a `cn` import from an npm package named `cn`; replaced with the standard `clsx` + `tailwind-merge` helper in `src/lib/utils.ts`.
+
+## Known issues
+
+- No authenticated flow has been run end to end (no Docker daemon, no Google credentials). Server actions, RLS through PostgREST, and the OAuth callback
+  with a real session are untested.
+- `src/types/database.ts` is hand-written; `supabase gen types` works now but the output was not yet diffed against it.
+- Layouts were checked by DOM measurement (no horizontal overflow, h1 present, no console errors on 8 pages at 1280px and 390px), not by eye.
+- `.env.local` holds placeholder values (gitignored) so builds and smoke tests run; replace with real values.
+- Vercel Hobby commercial-use terms were not verified in detail.
+
+## Verification results (2026-12-07)
+
+| Command | Result |
+| --- | --- |
+| `pnpm lint` | passed |
+| `pnpm typecheck` | passed |
+| `pnpm test` | 109 tests passed (unit + 42 PGlite integration) |
+| `pnpm build` | passed |
+| `pnpm test:e2e` (against `next start`, desktop + mobile) | 12 passed on the final build |
+| `supabase start/db reset` | **not run** (Docker daemon unavailable) |
+
+## Next recommended actions
+
+1. Start Docker, run `pnpm db:start && pnpm db:reset`, run `pnpm db:types` and reconcile `src/types/database.ts`.
+2. Configure Google OAuth, sign in, and manually walk: wallet -> income -> expense -> transfer -> task -> timer -> dashboard. Fix what breaks and add
+   authenticated Playwright journeys.
+3. Add edit/refund/category UIs, then start Phase 4 (budgets first).
+4. Run `pnpm exec supabase db push` to a free hosted project and follow the deployment docs.

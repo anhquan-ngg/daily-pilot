@@ -1,0 +1,32 @@
+import type { CategoryRow, WalletRow } from "@/types/database";
+import { LocaleSwitcher } from "./locale-switcher";
+import { MobileNav } from "./mobile-nav";
+import { NotificationMenu } from "./notification-menu";
+import { QuickAdd } from "./quick-add";
+import { ThemeSwitcher } from "./theme-switcher";
+import { UserMenu } from "./user-menu";
+
+export function Topbar({
+  user,
+  wallets,
+  categories,
+  today,
+}: {
+  user: { name: string; email: string; avatarUrl: string | null };
+  wallets: Pick<WalletRow, "id" | "name">[];
+  categories: Pick<CategoryRow, "id" | "name" | "kind" | "system_key">[];
+  today: string;
+}) {
+  return (
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur sm:px-6">
+      <MobileNav />
+      <div className="ml-auto flex items-center gap-1">
+        <QuickAdd wallets={wallets} categories={categories} today={today} />
+        <NotificationMenu />
+        <LocaleSwitcher />
+        <ThemeSwitcher />
+        <UserMenu {...user} />
+      </div>
+    </header>
+  );
+}
