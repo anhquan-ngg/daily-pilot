@@ -14,17 +14,18 @@ concurrency:
   group: cicd-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # Placeholder public values so lint/typecheck/build run without secrets.
-  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-not-a-secret
-  NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
 jobs:
   verify:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Placeholder values so the build runs without secrets. Keep them on this job only: a workflow-level
+    # env would also reach the deploy jobs, and process env beats the variables fetched by `vercel pull`.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-not-a-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
