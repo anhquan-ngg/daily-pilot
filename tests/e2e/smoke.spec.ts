@@ -14,6 +14,22 @@ test("login page renders in Vietnamese and English", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
 
+test("login theme and language controls preserve the sign-in destination", async ({ page }) => {
+  await page.goto("/en/login?next=%2Fen%2Fwallets&error=auth");
+  await page.getByRole("button", { name: "Theme", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+  await page.getByRole("button", { name: "Language", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Ti\u1ebfng Vi\u1ec7t" }).click();
+  await expect(page).toHaveURL(/\/vi\/login\?/);
+  const { searchParams } = new URL(page.url());
+  expect(searchParams.get("next")).toBe("/en/wallets");
+  expect(searchParams.get("error")).toBe("auth");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+});
+
 test("protected routes redirect to login and keep the destination", async ({ page }) => {
   await page.goto("/en/wallets");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fwallets/);

@@ -18,9 +18,9 @@ export function Topbar({
   today: string;
 }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-card/95 px-3 shadow-panel backdrop-blur sm:px-6">
       <MobileNav />
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <QuickAdd wallets={wallets} categories={categories} today={today} />
         <NotificationMenu />
         <LocaleSwitcher />
