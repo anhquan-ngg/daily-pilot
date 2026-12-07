@@ -14,7 +14,7 @@ Supabase Free has **no managed backups**. You are responsible for exporting your
 
 ## Restore
 
-1. Create a new project and push migrations: `pnpm exec supabase db push`.
+1. Create a new project and push migrations: `pnpm exec supabase db push --remote`.
 2. Add your email to `allowed_emails`, sign in once (creates your profile), then load the data dump with `psql`.
    If user ids differ, restore into a fresh project and sign in with the same Google account before importing so ids can be remapped.
 3. Verify balances: compare wallet balances to the previous export.

@@ -5,7 +5,7 @@
    ```bash
    pnpm exec supabase login
    pnpm exec supabase link --project-ref <ref>
-   pnpm exec supabase db push
+   pnpm exec supabase db push --remote
    ```
 3. **Add yourself to the allowlist before first sign-in** (SQL editor):
    ```sql
