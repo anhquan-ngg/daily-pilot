@@ -51,16 +51,18 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      # Without --remote the CLI targets the local Docker stack, and --yes is required for non-interactive hosted pushes.
+      SUPABASE_YES: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Show pending migrations
-        run: supabase db push --dry-run
+        run: supabase db push --remote --dry-run
       - name: Apply migrations
-        run: supabase db push
+        run: supabase db push --remote
 
   deploy-production:
     name: Deploy to Vercel (production)
