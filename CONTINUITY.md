@@ -20,6 +20,12 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - UI: shell (sidebar, topbar, bottom tabs, quick add), overview, wallets, transactions (filters, pagination, delete), tasks + projects, calendar
   (day/week/month), time tracking, insights, settings, CSV/JSON export.
 
+## Interface refresh (2026-12-07)
+
+- Updated the shared light/dark design tokens, typography, navigation, cards, and sign-in layout with Testhub as a visual reference. DailyPilot branding, Google OAuth, and authenticated workflows remain in place.
+- Added language and theme controls to sign-in. Changing language preserves the sign-in destination and error state.
+- Verified locally: `pnpm lint`, `pnpm typecheck`, `pnpm test` (120 tests), `pnpm build`, and 16 Playwright tests against the production build (14 smoke checks and 2 authenticated journeys using local Supabase). Checked the login layout in the browser at desktop and mobile widths.
+
 ## In progress / pending
 
 - Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, notifications, Telegram, Google Calendar.

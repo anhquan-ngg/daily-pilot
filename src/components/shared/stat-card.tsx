@@ -16,9 +16,13 @@ export function StatCard({
   return (
     <Card size="sm">
       <CardContent className="space-y-1">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
           <span>{label}</span>
-          {icon}
+          {icon ? (
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+              {icon}
+            </span>
+          ) : null}
         </div>
         <div
           className={cn(

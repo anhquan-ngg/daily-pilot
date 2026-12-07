@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -28,8 +29,16 @@ export function GoogleSignInButton({ label, next }: { label: string; next?: stri
 
   return (
     <div className="space-y-2">
-      <Button className="w-full" size="lg" onClick={signIn} disabled={loading}>
+      <Button
+        type="button"
+        className="h-11 w-full gap-2 rounded-full px-5"
+        size="lg"
+        onClick={signIn}
+        disabled={loading}
+        aria-busy={loading}
+      >
         {label}
+        {loading ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <ArrowRight aria-hidden />}
       </Button>
       {failed ? (
         <p role="alert" className="text-center text-sm text-destructive">

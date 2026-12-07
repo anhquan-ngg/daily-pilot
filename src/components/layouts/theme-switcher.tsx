@@ -28,7 +28,12 @@ export function ThemeSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("nav.theme")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("nav.theme")}
+          className="size-11 rounded-full border-border bg-card shadow-panel md:size-9"
+        >
           <Icon className="size-4" />
         </Button>
       </DropdownMenuTrigger>

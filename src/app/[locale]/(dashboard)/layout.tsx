@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { BottomTabs } from "@/components/layouts/bottom-tabs";
 import { DesktopSidebar } from "@/components/layouts/sidebar";
@@ -10,7 +10,11 @@ import { listCategories } from "@/modules/transaction/services/transaction-servi
 
 async function Shell({ locale, children }: { locale: string; children: ReactNode }) {
   const { user, client, profile, preferences } = await getAppContext(locale);
-  const [wallets, categories] = await Promise.all([listWallets(client), listCategories(client)]);
+  const [wallets, categories, t] = await Promise.all([
+    listWallets(client),
+    listCategories(client),
+    getTranslations({ locale, namespace: "common" }),
+  ]);
   const today = todayIn(preferences.timezone);
   return (
     <div className="flex min-h-dvh">
@@ -18,7 +22,7 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
       >
-        Skip to content
+        {t("skipToContent")}
       </a>
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -32,7 +36,10 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
           categories={categories.map(({ id, name, kind, system_key }) => ({ id, name, kind, system_key }))}
           today={today}
         />
-        <main id="main" className="flex-1 space-y-6 p-4 pb-24 sm:p-6 md:pb-6">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-[96rem] flex-1 space-y-6 px-4 pt-5 pb-24 sm:px-6 sm:pt-8 md:pb-8 xl:px-8"
+        >
           {children}
         </main>
       </div>
