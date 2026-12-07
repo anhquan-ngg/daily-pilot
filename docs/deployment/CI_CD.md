@@ -33,3 +33,6 @@ The app's `NEXT_PUBLIC_*` variables live in **Vercel** (Production and Preview),
 
 Vercel -> Deployments -> choose a previous deployment -> *Promote to Production*. Database migrations are not rolled back automatically;
 write a new forward migration instead.
+## Note: Supabase CLI targets local by default
+
+CLI 3.x runs against the local Docker stack unless you pass `--remote`. The workflow therefore uses `supabase db push --remote` with `SUPABASE_YES=true` and pins the CLI to 3.5.0. Always pass `--remote` when pushing from your own machine.
