@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertNoLocalSupabaseOnVercel } from "./hosted-env";
 
 const publicSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
@@ -19,5 +20,6 @@ export function getPublicEnv(): PublicEnv {
     const names = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
     throw new Error(`Invalid or missing environment variables: ${names}. See .env.example.`);
   }
+  assertNoLocalSupabaseOnVercel();
   return parsed.data;
 }
