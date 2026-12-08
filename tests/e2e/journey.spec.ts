@@ -34,6 +34,13 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
   const b = `Bank ${suffix}`;
 
   await page.goto("/en/wallets");
+  const walletTypeFilter = page.getByRole("combobox", { name: "Type", exact: true });
+  await expect(walletTypeFilter).toHaveValue("");
+  if (test.info().project.name === "desktop") {
+    await expect(walletTypeFilter).toHaveCSS("align-items", "center");
+  } else {
+    await expect(walletTypeFilter).toHaveCSS("appearance", "none");
+  }
   for (const [name, opening] of [
     [a, "1.000.000"],
     [b, "0"],
