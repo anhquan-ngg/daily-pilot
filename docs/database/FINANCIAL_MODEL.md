@@ -21,6 +21,7 @@
 - **Expense** = sum of `expense` rows - sum of refunds dated in the range.
 - **Net cash flow** = income - expense.
 - **Total balance** = sum of balances of non-archived wallets (all time, independent of the range).
+- **Spendable balance** = total balance excluding wallets of type `savings` (non-archived, all time, independent of the range).
 - **Spending by category** = expenses minus refunds attributed to the refunded expense's category; non-positive buckets are hidden.
 - Ranges are inclusive local calendar dates (`occurred_on` is a `date`, so no timezone drift).
 

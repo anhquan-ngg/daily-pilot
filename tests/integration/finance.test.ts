@@ -427,6 +427,29 @@ describe("refunds and reporting", () => {
     expect(byCategory.map((r) => [r.system_key, Number(r.amount)])).toEqual([["food", 70_000]]);
   });
 
+  it("excludes savings and archived wallets from the spendable balance", async () => {
+    const user = await createUser(db, "spendable@example.com");
+    const insert = (name: string, type: string, opening: number, archived = false) =>
+      asUser(db, user, (q) =>
+        q(
+          `insert into public.wallets (user_id, name, type, opening_balance, currency, archived_at)
+           values ($1, $2, $3, $4, 'VND', ${archived ? "now()" : "null"})`,
+          [user, name, type, opening],
+        ),
+      );
+    await insert("Cash", "cash", 100_000);
+    await insert("Savings", "savings", 500_000);
+    await insert("Old bank", "bank", 40_000, true);
+
+    const rows = await asUser(db, user, (q) =>
+      q<{ total_balance: string; spendable_balance: string }>(
+        "select total_balance, spendable_balance from public.finance_summary('2026-06-01', '2026-06-30')",
+      ),
+    );
+    expect(Number(rows[0].total_balance)).toBe(600_000);
+    expect(Number(rows[0].spendable_balance)).toBe(100_000);
+  });
+
   it("returns a zero-filled daily series for empty ranges", async () => {
     const rows = await asUser(db, bob, (q) =>
       q<{ day: string; income: string; expense: string }>(

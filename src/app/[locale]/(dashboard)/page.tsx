@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, Clock, ListChecks, TrendingUp, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, CalendarDays, Clock, ListChecks, TrendingUp, Wallet } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/money";
@@ -50,11 +50,16 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader title={t("title")} actions={<RangeFilter preset={preset} range={range} />} />
 
-      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           label={t("totalBalance")}
           icon={<Wallet aria-hidden className="size-4" />}
           value={<Money amount={overview.totalBalance} currency={preferences.currency} />}
+        />
+        <StatCard
+          label={t("spendableBalance")}
+          icon={<Banknote aria-hidden className="size-4" />}
+          value={<Money amount={overview.spendableBalance} currency={preferences.currency} />}
         />
         <StatCard
           label={t("income")}

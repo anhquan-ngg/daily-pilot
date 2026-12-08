@@ -19,6 +19,7 @@ export async function getFinanceOverview(client: Client, range: DateRange) {
   const row = summary.data?.[0];
   return {
     totalBalance: num(row?.total_balance),
+    spendableBalance: num(row?.spendable_balance),
     income: num(row?.income),
     expense: num(row?.expense),
     netCashFlow: num(row?.net_cash_flow),
