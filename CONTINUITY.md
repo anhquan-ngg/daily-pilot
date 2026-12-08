@@ -33,6 +33,9 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Shared dropdowns use the light/dark palette, rounded popovers, and clear focus and selected states. Form selects still use native keyboard controls and keep the OS picker on touch devices and browsers without customizable select support.
 - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (124 tests), `pnpm build`, and 16 Playwright tests against the production build on desktop and mobile with an isolated local Supabase stack.
 
+## Wallet type filter (2026-12-08)
+
+- Added a wallet type filter (`cash`, `bank`, `e_wallet`, `savings`, `credit_card`, `other`) to `/wallets` using `NativeSelect`, preserving the `archived=1` toggle.
 ## Edit, refund, categories, Pomodoro & notifications (2026-12-08)
 
 - Added edit dialogs/forms for transactions (`update_transaction`), transfers (`update_transfer`), tasks (`updateTask`), and calendar events (`updateEvent`).
