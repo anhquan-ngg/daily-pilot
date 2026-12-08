@@ -49,9 +49,7 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-action text-action-foreground shadow-panel sm:size-12">
               <Compass aria-hidden className="size-6" />
             </span>
-            <span className="font-heading text-3xl font-bold tracking-tight uppercase sm:text-4xl">
-              {common("appName")}
-            </span>
+            <span className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{common("appName")}</span>
           </div>
           <Card className="gap-6 border py-6 shadow-auth ring-0 sm:py-8">
             <CardHeader className="gap-2 px-5 sm:px-8">
