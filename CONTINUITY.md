@@ -36,6 +36,7 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 ## Wallet type filter (2026-12-08)
 
 - Added a wallet type filter (`cash`, `bank`, `e_wallet`, `savings`, `credit_card`, `other`) to `/wallets` using `NativeSelect`, preserving the `archived=1` toggle.
+- Vertically centered selected labels in shared desktop select triggers without changing the native mobile picker.
 ## Edit, refund, categories, Pomodoro & notifications (2026-12-08)
 
 - Added edit dialogs/forms for transactions (`update_transaction`), transfers (`update_transfer`), tasks (`updateTask`), and calendar events (`updateEvent`).

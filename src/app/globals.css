@@ -135,6 +135,7 @@
 
 @layer components {
   .native-select {
+    display: block;
     appearance: none;
   }
 
@@ -152,6 +153,11 @@
       .native-select,
       .native-select::picker(select) {
         appearance: base-select;
+      }
+
+      .native-select {
+        display: flex;
+        align-items: center;
       }
 
       .native-select::picker-icon {
