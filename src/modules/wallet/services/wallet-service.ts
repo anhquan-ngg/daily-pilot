@@ -6,9 +6,13 @@ type Client = SupabaseClient<Database>;
 
 export type WalletWithBalance = WalletRow & { balance: number };
 
-export async function listWallets(client: Client, options: { includeArchived?: boolean } = {}) {
+export async function listWallets(
+  client: Client,
+  options: { includeArchived?: boolean; type?: WalletRow["type"] } = {},
+) {
   let query = client.from("wallets").select("*").order("created_at", { ascending: true });
   if (!options.includeArchived) query = query.is("archived_at", null);
+  if (options.type) query = query.eq("type", options.type);
   const { data: wallets, error } = await query;
   if (error) throw error;
 

@@ -30,3 +30,10 @@ export type WalletFormInput = z.input<typeof walletFormSchema>;
 export type WalletFormValues = z.output<typeof walletFormSchema>;
 
 export const walletUpdateSchema = walletFormSchema.omit({ openingBalance: true }).extend({ id: uuidSchema });
+
+export const walletFilterSchema = z.object({
+  type: z.enum(WALLET_TYPES).optional(),
+  archived: z.enum(["1"]).optional(),
+});
+
+export type WalletFilters = z.output<typeof walletFilterSchema>;
