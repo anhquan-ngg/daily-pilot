@@ -76,7 +76,8 @@
       "overdue_tasks": "{count} overdue task(s)",
       "running_timer": "Timer is running",
       "today_events": "{count} event(s) today"
-    }
+    },
+    "notificationsError": "Some notifications could not be loaded. Please try again later."
   },
   "theme": {
     "light": "Light",
@@ -274,7 +275,7 @@
       "rest": "Rest",
       "other": "Other"
     },
-    "pomodoroSummary": "Pomodoro: {focus}m focus ? {shortBreak}m short break ? {longBreak}m long break"
+    "pomodoroSummary": "Pomodoro: {focus}m focus · {shortBreak}m short break · {longBreak}m long break"
   },
   "insights": {
     "title": "Insights",

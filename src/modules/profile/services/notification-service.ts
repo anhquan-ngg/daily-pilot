@@ -52,21 +52,29 @@ export function buildNotifications(stats: {
   return items;
 }
 
+export type NotificationsResult = {
+  items: AppNotification[];
+  /** True when at least one source failed to load, so an empty list is not proof of "nothing to report". */
+  hasError: boolean;
+};
+
 export async function getNotifications(
   client: SupabaseClient<Database>,
   today: string,
   timeZone: string,
-): Promise<AppNotification[]> {
-  const [taskStats, events, running] = await Promise.all([
-    client.rpc("task_stats", { p_today: today }),
+): Promise<NotificationsResult> {
+  const [taskStats, events, running] = await Promise.allSettled([
+    Promise.resolve(client.rpc("task_stats", { p_today: today })),
     listEvents(client, { from: today, to: today }, timeZone),
     getRunningEntry(client),
   ]);
-  const row = taskStats.data?.[0];
-  return buildNotifications({
+  const tasksOk = taskStats.status === "fulfilled" && !taskStats.value.error;
+  const row = tasksOk ? taskStats.value.data?.[0] : undefined;
+  const items = buildNotifications({
     overdueTasks: Number(row?.overdue ?? 0),
     dueTodayTasks: Number(row?.due_today ?? 0),
-    todayEvents: events.length,
-    hasRunningTimer: Boolean(running),
+    todayEvents: events.status === "fulfilled" ? events.value.length : 0,
+    hasRunningTimer: running.status === "fulfilled" && Boolean(running.value),
   });
+  return { items, hasError: !tasksOk || events.status === "rejected" || running.status === "rejected" };
 }

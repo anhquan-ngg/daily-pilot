@@ -61,11 +61,12 @@
     "theme": "Giao diện",
     "language": "Ngôn ngữ",
     "notificationItems": {
-      "due_today_tasks": "{count} c?ng vi?c ??n h?n h?m nay",
-      "overdue_tasks": "{count} c?ng vi?c qu? h?n",
-      "running_timer": "B? ??m gi? ?ang ch?y",
-      "today_events": "{count} s? ki?n h?m nay"
-    }
+      "due_today_tasks": "{count} công việc đến hạn hôm nay",
+      "overdue_tasks": "{count} công việc quá hạn",
+      "running_timer": "Bộ đếm giờ đang chạy",
+      "today_events": "{count} sự kiện hôm nay"
+    },
+    "notificationsError": "Không thể tải một số thông báo. Vui lòng thử lại sau."
   },
   "theme": {
     "light": "Sáng",
@@ -171,11 +172,11 @@
       "bonus": "Thưởng",
       "other_income": "Thu nhập khác"
     },
-    "edit": "S?a giao d?ch",
-    "editTransfer": "S?a chuy?n kho?n",
-    "refund": "Ho?n ti?n",
-    "refundBadge": "Ho?n ti?n",
-    "refundTitle": "Ghi nh?n ho?n ti?n"
+    "edit": "Sửa giao dịch",
+    "editTransfer": "Sửa chuyển khoản",
+    "refund": "Hoàn tiền",
+    "refundBadge": "Hoàn tiền",
+    "refundTitle": "Ghi nhận hoàn tiền"
   },
   "tasks": {
     "title": "Công việc",
@@ -263,7 +264,7 @@
       "rest": "Nghỉ ngơi",
       "other": "Khác"
     },
-    "pomodoroSummary": "Pomodoro: {focus} ph?t t?p trung ? {shortBreak} ph?t ngh? ng?n ? {longBreak} ph?t ngh? d?i"
+    "pomodoroSummary": "Pomodoro: {focus} phút tập trung · {shortBreak} phút nghỉ ngắn · {longBreak} phút nghỉ dài"
   },
   "insights": {
     "title": "Thống kê",
@@ -308,10 +309,10 @@
       "5": "Thứ sáu",
       "6": "Thứ bảy"
     },
-    "focusMinutes": "T?p trung (ph?t)",
-    "longBreakMinutes": "Ngh? d?i (ph?t)",
-    "pomodoroTitle": "C?i ??t Pomodoro",
-    "shortBreakMinutes": "Ngh? ng?n (ph?t)"
+    "focusMinutes": "Tập trung (phút)",
+    "longBreakMinutes": "Nghỉ dài (phút)",
+    "pomodoroTitle": "Cài đặt Pomodoro",
+    "shortBreakMinutes": "Nghỉ ngắn (phút)"
   },
   "errors": {
     "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
@@ -343,14 +344,14 @@
     "generic": "Giá trị không hợp lệ."
   },
   "categories": {
-    "archiveBody": "Danh m?c ?? l?u tr? v?n gi? l?ch s? nh?ng kh?ng th? ch?n cho giao d?ch m?i.",
-    "archiveTitle": "L?u tr? danh m?c n?y?",
-    "defaultBadge": "M?c ??nh",
-    "edit": "S?a danh m?c",
-    "manage": "Danh m?c",
-    "new": "Danh m?c m?i",
-    "showArchived": "Hi?n ?? l?u tr?",
-    "subtitle": "Qu?n l? danh m?c thu nh?p v? chi ti?u t?y ch?nh.",
-    "title": "Danh m?c"
+    "archiveBody": "Danh mục đã lưu trữ vẫn giữ lịch sử nhưng không thể chọn cho giao dịch mới.",
+    "archiveTitle": "Lưu trữ danh mục này?",
+    "defaultBadge": "Mặc định",
+    "edit": "Sửa danh mục",
+    "manage": "Danh mục",
+    "new": "Danh mục mới",
+    "showArchived": "Hiện đã lưu trữ",
+    "subtitle": "Quản lý danh mục thu nhập và chi tiêu tùy chỉnh.",
+    "title": "Danh mục"
   }
 }

@@ -64,7 +64,14 @@ export function EventForm({
       submitLabel={isEdit ? t("common.save") : t("common.create")}
       onSuccess={onDone}
     >
-      {event ? <input type="hidden" name="id" value={event.id} /> : null}
+      {event ? (
+        <>
+          <input type="hidden" name="id" value={event.id} />
+          <input type="hidden" name="timeZone" value={timeZone} />
+          {event.starts_at ? <input type="hidden" name="originalStartsAt" value={event.starts_at} /> : null}
+          {event.ends_at ? <input type="hidden" name="originalEndsAt" value={event.ends_at} /> : null}
+        </>
+      ) : null}
       <Field name="title" label={t("tasks.titleField")}>
         <Input id="title" name="title" required maxLength={200} defaultValue={event?.title} autoComplete="off" />
       </Field>

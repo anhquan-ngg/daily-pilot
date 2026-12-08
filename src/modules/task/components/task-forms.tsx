@@ -92,6 +92,9 @@ export function TaskForm({
       <Field name="projectId" label={t("tasks.project")}>
         <NativeSelect id="projectId" name="projectId" defaultValue={task?.project_id ?? ""}>
           <option value="">{t("tasks.noProject")}</option>
+          {task?.project_id && task.project && !projects.some((p) => p.id === task.project_id) ? (
+            <option value={task.project_id}>{task.project.name}</option>
+          ) : null}
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}

@@ -5,7 +5,7 @@ import { DesktopSidebar } from "@/components/layouts/sidebar";
 import { Topbar } from "@/components/layouts/topbar";
 import { getAppContext } from "@/lib/auth/context";
 import { todayIn } from "@/lib/utils/dates";
-import { getNotifications } from "@/modules/profile/services/notification-service";
+import { getNotifications, type NotificationsResult } from "@/modules/profile/services/notification-service";
 import { listWallets } from "@/modules/wallet/services/wallet-service";
 import { listCategories } from "@/modules/transaction/services/transaction-service";
 
@@ -15,7 +15,9 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
   const [wallets, categories, notifications, t] = await Promise.all([
     listWallets(client),
     listCategories(client),
-    getNotifications(client, today, preferences.timezone),
+    getNotifications(client, today, preferences.timezone).catch(
+      (): NotificationsResult => ({ items: [], hasError: true }),
+    ),
     getTranslations({ locale, namespace: "common" }),
   ]);
   return (

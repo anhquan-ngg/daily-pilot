@@ -63,9 +63,8 @@ export function TransactionForm({
       : "expense";
   const [type, setType] = useState<"expense" | "income">(initialType);
 
-  const availableWallets = wallets.filter(
-    (w) => !w.archived_at || w.id === transaction?.wallet_id || w.id === refundOf?.walletId,
-  );
+  const availableWallets = wallets.filter((w) => !w.archived_at || w.id === transaction?.wallet_id);
+  const refundWalletActive = refundOf ? availableWallets.some((w) => w.id === refundOf.walletId) : false;
   const options = categories.filter((c) => c.kind === type && (!c.archived_at || c.id === transaction?.category_id));
 
   if (availableWallets.length === 0) {
@@ -117,7 +116,9 @@ export function TransactionForm({
           id="walletId"
           name="walletId"
           required
-          defaultValue={transaction?.wallet_id ?? refundOf?.walletId ?? availableWallets[0]?.id}
+          defaultValue={
+            transaction?.wallet_id ?? (refundWalletActive ? refundOf?.walletId : undefined) ?? availableWallets[0]?.id
+          }
         >
           {availableWallets.map((w) => (
             <option key={w.id} value={w.id}>

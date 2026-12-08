@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
-import type { AppNotification } from "@/modules/profile/services/notification-service";
+import type { AppNotification, NotificationsResult } from "@/modules/profile/services/notification-service";
 
 const ICONS: Record<AppNotification["kind"], typeof Bell> = {
   overdue_tasks: AlertCircle,
@@ -21,9 +21,10 @@ const ICONS: Record<AppNotification["kind"], typeof Bell> = {
   running_timer: Timer,
 };
 
-export function NotificationMenu({ notifications = [] }: { notifications?: AppNotification[] }) {
+export function NotificationMenu({ notifications }: { notifications: NotificationsResult }) {
   const t = useTranslations("nav");
-  const total = notifications.length;
+  const { items, hasError } = notifications;
+  const total = items.length;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -39,10 +40,10 @@ export function NotificationMenu({ notifications = [] }: { notifications?: AppNo
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>{t("notifications")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {total === 0 ? (
+        {total === 0 && !hasError ? (
           <p className="px-3 py-2 text-sm text-muted-foreground">{t("noNotifications")}</p>
         ) : (
-          notifications.map((item) => {
+          items.map((item) => {
             const Icon = ICONS[item.kind];
             return (
               <DropdownMenuItem key={item.id} asChild>
@@ -57,6 +58,11 @@ export function NotificationMenu({ notifications = [] }: { notifications?: AppNo
             );
           })
         )}
+        {hasError ? (
+          <p role="alert" className="px-3 py-2 text-sm text-destructive">
+            {t("notificationsError")}
+          </p>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

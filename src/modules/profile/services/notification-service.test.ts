@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { preferencesSchema } from "../schemas/preferences";
-import { buildNotifications } from "./notification-service";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+import { buildNotifications, getNotifications } from "./notification-service";
 
 describe("buildNotifications", () => {
   it("returns only non-zero notification items in priority order", () => {
@@ -49,5 +51,43 @@ describe("preferencesSchema pomodoro bounds", () => {
       longBreakMinutes: "15",
     });
     expect(invalid.success).toBe(false);
+  });
+});
+
+describe("getNotifications", () => {
+  function fakeClient(opts: { rpc: unknown; timed?: unknown; running?: unknown }) {
+    const empty = { data: [], error: null };
+    const chain = (): Record<string, unknown> => {
+      const q: Record<string, unknown> = {};
+      for (const m of ["select", "eq", "lt", "gt", "lte", "gte", "order", "is"]) q[m] = () => q;
+      q.maybeSingle = () => Promise.resolve(opts.running ?? { data: null, error: null });
+      q.then = (res: (v: unknown) => unknown) => Promise.resolve(opts.timed ?? empty).then(res);
+      return q;
+    };
+    return {
+      rpc: vi.fn(() => Promise.resolve(opts.rpc)),
+      from: vi.fn(() => chain()),
+    } as unknown as SupabaseClient<Database>;
+  }
+
+  it("reports a task_stats RPC error instead of treating it as no notifications", async () => {
+    const client = fakeClient({ rpc: { data: null, error: { message: "boom" } } });
+    const result = await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh");
+    expect(result).toEqual({ items: [], hasError: true });
+  });
+
+  it("keeps task notifications when the calendar query fails", async () => {
+    const client = fakeClient({
+      rpc: { data: [{ overdue: 2, due_today: 0 }], error: null },
+      timed: { data: null, error: { message: "boom" } },
+    });
+    const result = await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh");
+    expect(result.hasError).toBe(true);
+    expect(result.items.map((i) => i.kind)).toEqual(["overdue_tasks"]);
+  });
+
+  it("returns no error when everything loads", async () => {
+    const client = fakeClient({ rpc: { data: [{ overdue: 0, due_today: 0 }], error: null } });
+    expect(await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh")).toEqual({ items: [], hasError: false });
   });
 });

@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { DEFAULT_TIMEZONE } from "@/lib/utils/dates";
-import { eventFormSchema } from "./schemas/event";
+import { eventFormSchema, eventUpdateSchema } from "./schemas/event";
 import { createEvent, deleteEvent, updateEvent } from "./services/calendar-service";
 
 async function userTimeZone(): Promise<string> {
@@ -31,10 +31,12 @@ export async function createEventAction(_prev: FormState, formData: FormData): P
 }
 
 export async function updateEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const timeZone = await userTimeZone();
-  const schema = eventFormSchema.and(z.object({ id: uuidSchema }));
-  return runAuthed(schema, normalize(formData), ({ client }, values) =>
-    updateEvent(client, values.id, values, timeZone),
+  const preferenceTimeZone = await userTimeZone();
+  return runAuthed(eventUpdateSchema, normalize(formData), ({ client }, values) =>
+    updateEvent(client, values.id, values, values.timeZone ?? preferenceTimeZone, {
+      startsAt: values.originalStartsAt,
+      endsAt: values.originalEndsAt,
+    }),
   );
 }
 
