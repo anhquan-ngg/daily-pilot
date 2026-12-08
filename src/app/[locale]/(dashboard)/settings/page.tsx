@@ -6,23 +6,26 @@ import { getAppContext } from "@/lib/auth/context";
 import { DEFAULT_TIMEZONE } from "@/lib/utils/dates";
 import { PreferencesForm } from "@/modules/profile/components/preferences-form";
 import { SUPPORTED_TIMEZONES } from "@/modules/profile/schemas/preferences";
+import { CategoryManager } from "@/modules/transaction/components/category-manager";
+import { listCategories } from "@/modules/transaction/services/transaction-service";
 
 export default async function SettingsPage({ params }: PageProps<"/[locale]/settings">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("settings");
-  const { profile, preferences, user } = await getAppContext(locale);
+  const t = await getTranslations();
+  const { client, profile, preferences, user } = await getAppContext(locale);
+  const categories = await listCategories(client, { includeArchived: true });
   const timezones = SUPPORTED_TIMEZONES.includes(DEFAULT_TIMEZONE)
     ? SUPPORTED_TIMEZONES
     : [DEFAULT_TIMEZONE, ...SUPPORTED_TIMEZONES];
 
   return (
     <>
-      <PageHeader title={t("title")} />
+      <PageHeader title={t("settings.title")} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>{t("preferences")}</CardTitle>
+            <CardTitle>{t("settings.preferences")}</CardTitle>
           </CardHeader>
           <CardContent>
             <PreferencesForm
@@ -33,24 +36,35 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
             />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("data")}</CardTitle>
-            <CardDescription>{t("dataBody")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <a href="/api/v1/export" download>
-                {t("exportJson")}
-              </a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href="/api/v1/transactions/export" download>
-                {t("exportCsv")}
-              </a>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("categories.title")}</CardTitle>
+              <CardDescription>{t("categories.subtitle")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CategoryManager categories={categories} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("settings.data")}</CardTitle>
+              <CardDescription>{t("settings.dataBody")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <a href="/api/v1/export" download>
+                  {t("settings.exportJson")}
+                </a>
+              </Button>
+              <Button asChild variant="outline">
+                <a href="/api/v1/transactions/export" download>
+                  {t("settings.exportCsv")}
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </>
   );

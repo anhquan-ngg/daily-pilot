@@ -38,6 +38,9 @@ export async function savePreferences(client: Client, userId: string, values: Pr
       timezone: values.timezone,
       currency: values.currency,
       week_starts_on: values.weekStartsOn,
+      focus_minutes: values.focusMinutes,
+      short_break_minutes: values.shortBreakMinutes,
+      long_break_minutes: values.longBreakMinutes,
     })
     .eq("user_id", userId);
   if (prefs.error) return prefs;

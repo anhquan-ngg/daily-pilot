@@ -5,17 +5,21 @@ import { DesktopSidebar } from "@/components/layouts/sidebar";
 import { Topbar } from "@/components/layouts/topbar";
 import { getAppContext } from "@/lib/auth/context";
 import { todayIn } from "@/lib/utils/dates";
+import { getNotifications, type NotificationsResult } from "@/modules/profile/services/notification-service";
 import { listWallets } from "@/modules/wallet/services/wallet-service";
 import { listCategories } from "@/modules/transaction/services/transaction-service";
 
 async function Shell({ locale, children }: { locale: string; children: ReactNode }) {
   const { user, client, profile, preferences } = await getAppContext(locale);
-  const [wallets, categories, t] = await Promise.all([
+  const today = todayIn(preferences.timezone);
+  const [wallets, categories, notifications, t] = await Promise.all([
     listWallets(client),
     listCategories(client),
+    getNotifications(client, today, preferences.timezone).catch(
+      (): NotificationsResult => ({ items: [], hasError: true }),
+    ),
     getTranslations({ locale, namespace: "common" }),
   ]);
-  const today = todayIn(preferences.timezone);
   return (
     <div className="flex min-h-dvh">
       <a
@@ -35,6 +39,7 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
           wallets={wallets.map(({ id, name }) => ({ id, name }))}
           categories={categories.map(({ id, name, kind, system_key }) => ({ id, name, kind, system_key }))}
           today={today}
+          notifications={notifications}
         />
         <main
           id="main"

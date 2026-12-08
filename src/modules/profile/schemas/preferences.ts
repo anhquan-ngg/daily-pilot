@@ -12,6 +12,9 @@ export const preferencesSchema = z.object({
     .refine((tz) => tz === DEFAULT_TIMEZONE || SUPPORTED_TIMEZONES.includes(tz), { message: "invalid_timezone" }),
   currency: z.string().regex(/^[A-Z]{3}$/),
   weekStartsOn: z.coerce.number().int().min(0).max(6),
+  focusMinutes: z.coerce.number().int().min(1).max(180).default(25),
+  shortBreakMinutes: z.coerce.number().int().min(1).max(60).default(5),
+  longBreakMinutes: z.coerce.number().int().min(1).max(120).default(15),
 });
 
 export type PreferencesInput = z.input<typeof preferencesSchema>;

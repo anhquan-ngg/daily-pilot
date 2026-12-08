@@ -1,14 +1,17 @@
 "use client";
 
-import { Check, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { ConfirmAction } from "@/components/shared/confirm-delete";
+import { FormDialog } from "@/components/shared/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { ProjectRow } from "@/types/database";
 import { deleteTaskAction, setTaskStatusAction } from "../actions";
 import type { TaskListItem } from "../services/task-service";
+import { TaskForm } from "./task-forms";
 
 const PRIORITY_STYLE: Record<string, string> = {
   low: "bg-muted text-muted-foreground",
@@ -17,7 +20,15 @@ const PRIORITY_STYLE: Record<string, string> = {
   urgent: "bg-destructive/15 text-destructive",
 };
 
-export function TaskList({ tasks, today }: { tasks: TaskListItem[]; today: string }) {
+export function TaskList({
+  tasks,
+  today,
+  projects,
+}: {
+  tasks: TaskListItem[];
+  today: string;
+  projects?: Pick<ProjectRow, "id" | "name">[];
+}) {
   const t = useTranslations("tasks");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -81,18 +92,32 @@ export function TaskList({ tasks, today }: { tasks: TaskListItem[]; today: strin
                 ) : null}
               </div>
             </div>
-            <ConfirmAction
-              action={deleteTaskAction}
-              fields={{ id: task.id }}
-              title={t("deleteTitle")}
-              body={t("deleteBody")}
-              confirmLabel={tc("delete")}
-              trigger={
-                <Button variant="ghost" size="icon" aria-label={tc("delete")}>
-                  <Trash2 className="size-4" />
-                </Button>
-              }
-            />
+            <div className="flex shrink-0 items-center gap-0.5">
+              {projects ? (
+                <FormDialog
+                  trigger={
+                    <Button variant="ghost" size="icon" aria-label={tc("edit")} title={tc("edit")}>
+                      <Pencil className="size-4" />
+                    </Button>
+                  }
+                  title={t("edit")}
+                >
+                  {<TaskForm projects={projects} task={task} />}
+                </FormDialog>
+              ) : null}
+              <ConfirmAction
+                action={deleteTaskAction}
+                fields={{ id: task.id }}
+                title={t("deleteTitle")}
+                body={t("deleteBody")}
+                confirmLabel={tc("delete")}
+                trigger={
+                  <Button variant="ghost" size="icon" aria-label={tc("delete")}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                }
+              />
+            </div>
           </li>
         );
       })}

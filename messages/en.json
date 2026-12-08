@@ -1,4 +1,15 @@
 {
+  "categories": {
+    "archiveBody": "Archived categories keep their history but cannot be selected for new transactions.",
+    "archiveTitle": "Archive this category?",
+    "defaultBadge": "Default",
+    "edit": "Edit category",
+    "manage": "Categories",
+    "new": "New category",
+    "showArchived": "Show archived",
+    "subtitle": "Manage your custom income and expense categories.",
+    "title": "Categories"
+  },
   "common": {
     "appName": "DailyPilot",
     "tagline": "Take control of every day.",
@@ -59,7 +70,14 @@
     "profile": "Profile",
     "signOut": "Sign out",
     "theme": "Theme",
-    "language": "Language"
+    "language": "Language",
+    "notificationItems": {
+      "due_today_tasks": "{count} task(s) due today",
+      "overdue_tasks": "{count} overdue task(s)",
+      "running_timer": "Timer is running",
+      "today_events": "{count} event(s) today"
+    },
+    "notificationsError": "Some notifications could not be loaded. Please try again later."
   },
   "theme": {
     "light": "Light",
@@ -164,7 +182,12 @@
       "salary": "Salary",
       "bonus": "Bonus",
       "other_income": "Other income"
-    }
+    },
+    "edit": "Edit transaction",
+    "editTransfer": "Edit transfer",
+    "refund": "Refund",
+    "refundBadge": "Refund",
+    "refundTitle": "Record refund"
   },
   "tasks": {
     "title": "Tasks",
@@ -251,7 +274,8 @@
       "entertainment": "Entertainment",
       "rest": "Rest",
       "other": "Other"
-    }
+    },
+    "pomodoroSummary": "Pomodoro: {focus}m focus · {shortBreak}m short break · {longBreak}m long break"
   },
   "insights": {
     "title": "Insights",
@@ -295,7 +319,11 @@
       "4": "Thursday",
       "5": "Friday",
       "6": "Saturday"
-    }
+    },
+    "focusMinutes": "Focus (minutes)",
+    "longBreakMinutes": "Long break (minutes)",
+    "pomodoroTitle": "Pomodoro timer",
+    "shortBreakMinutes": "Short break (minutes)"
   },
   "errors": {
     "unauthenticated": "Your session has expired. Please sign in again.",

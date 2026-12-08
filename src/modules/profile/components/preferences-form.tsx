@@ -15,7 +15,17 @@ export function PreferencesForm({
   email,
   timezones,
 }: {
-  preferences: Pick<PreferencesRow, "locale" | "theme" | "timezone" | "currency" | "week_starts_on">;
+  preferences: Pick<
+    PreferencesRow,
+    | "locale"
+    | "theme"
+    | "timezone"
+    | "currency"
+    | "week_starts_on"
+    | "focus_minutes"
+    | "short_break_minutes"
+    | "long_break_minutes"
+  >;
   displayName: string;
   email: string;
   timezones: string[];
@@ -74,6 +84,44 @@ export function PreferencesForm({
             ))}
           </NativeSelect>
         </Field>
+      </div>
+      <div className="space-y-3 border-t pt-4">
+        <p className="text-sm font-medium">{t("settings.pomodoroTitle")}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field name="focusMinutes" label={t("settings.focusMinutes")}>
+            <Input
+              id="focusMinutes"
+              name="focusMinutes"
+              type="number"
+              min={1}
+              max={180}
+              required
+              defaultValue={preferences.focus_minutes}
+            />
+          </Field>
+          <Field name="shortBreakMinutes" label={t("settings.shortBreakMinutes")}>
+            <Input
+              id="shortBreakMinutes"
+              name="shortBreakMinutes"
+              type="number"
+              min={1}
+              max={60}
+              required
+              defaultValue={preferences.short_break_minutes}
+            />
+          </Field>
+          <Field name="longBreakMinutes" label={t("settings.longBreakMinutes")}>
+            <Input
+              id="longBreakMinutes"
+              name="longBreakMinutes"
+              type="number"
+              min={1}
+              max={120}
+              required
+              defaultValue={preferences.long_break_minutes}
+            />
+          </Field>
+        </div>
       </div>
     </ActionForm>
   );

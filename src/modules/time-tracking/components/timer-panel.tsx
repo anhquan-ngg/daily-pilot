@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/shared/native-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
 import { formatDuration } from "@/lib/utils/dates";
 import type { ProjectRow, TaskRow, TimeCategory } from "@/types/database";
 import { startTimerAction, stopTimerAction } from "../actions";
@@ -77,15 +78,31 @@ export function TimerPanel({
   running,
   tasks,
   projects,
+  pomodoro,
 }: {
   running: Running | null;
   tasks: Pick<TaskRow, "id" | "title">[];
   projects: Pick<ProjectRow, "id" | "name">[];
+  pomodoro?: { focusMinutes: number; shortBreakMinutes: number; longBreakMinutes: number };
 }) {
   const t = useTranslations();
   return (
     <Card>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {pomodoro ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+            <span>
+              {t("time.pomodoroSummary", {
+                focus: pomodoro.focusMinutes,
+                shortBreak: pomodoro.shortBreakMinutes,
+                longBreak: pomodoro.longBreakMinutes,
+              })}
+            </span>
+            <Link href="/settings" className="font-medium text-primary hover:underline">
+              {t("nav.settings")}
+            </Link>
+          </div>
+        ) : null}
         {running ? (
           <RunningTimer running={running} />
         ) : (
