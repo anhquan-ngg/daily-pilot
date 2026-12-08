@@ -91,6 +91,7 @@
   "dashboard": {
     "title": "Tổng quan",
     "totalBalance": "Tổng số dư",
+    "spendableBalance": "Số dư chi tiêu",
     "income": "Thu nhập",
     "expense": "Chi tiêu",
     "netCashFlow": "Dòng tiền ròng",

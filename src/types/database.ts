@@ -237,6 +237,7 @@ export type Database = {
           expense: number;
           refunds: number;
           net_cash_flow: number;
+          spendable_balance: number;
         }[];
       };
       spending_by_category: {

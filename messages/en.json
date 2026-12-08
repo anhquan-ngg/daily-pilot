@@ -102,6 +102,7 @@
   "dashboard": {
     "title": "Overview",
     "totalBalance": "Total balance",
+    "spendableBalance": "Spendable balance",
     "income": "Income",
     "expense": "Expenses",
     "netCashFlow": "Net cash flow",
