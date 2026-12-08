@@ -1,13 +1,17 @@
 "use client";
 
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-delete";
+import { FormDialog } from "@/components/shared/form-dialog";
 import { Money } from "@/components/shared/money";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { CategoryRow, WalletRow } from "@/types/database";
 import { deleteTransactionAction } from "../actions";
 import type { TransactionListItem } from "../services/transaction-service";
+import { TransactionForm, TransferForm } from "./transaction-forms";
 
 export type TransferNames = Record<string, { from: string; to: string }>;
 
@@ -22,10 +26,16 @@ export function TransactionList({
   items,
   currency = "VND",
   readOnly = false,
+  wallets = [],
+  categories = [],
+  today = "",
 }: {
   items: TransactionListItem[];
   currency?: string;
   readOnly?: boolean;
+  wallets?: Pick<WalletRow, "id" | "name" | "archived_at">[];
+  categories?: Pick<CategoryRow, "id" | "name" | "kind" | "system_key" | "archived_at">[];
+  today?: string;
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -45,6 +55,8 @@ export function TransactionList({
       {items.map((item) => {
         const isTransfer = item.type === "transfer_in" || item.type === "transfer_out";
         const Icon = isTransfer ? ArrowLeftRight : item.signed_amount > 0 ? ArrowDownLeft : ArrowUpRight;
+        const canEdit = !readOnly && wallets.length > 0 && (!isTransfer || item.transfer !== null);
+        const canRefund = !readOnly && item.type === "expense" && wallets.length > 0 && today !== "";
         return (
           <li key={item.id} className="flex items-center gap-3 px-4 py-3">
             <span
@@ -60,7 +72,14 @@ export function TransactionList({
               <Icon aria-hidden className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{title(item)}</p>
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-medium">{title(item)}</p>
+                {item.refund_of_id ? (
+                  <Badge variant="secondary" className="shrink-0">
+                    {t("transactions.refundBadge")}
+                  </Badge>
+                ) : null}
+              </div>
               <p className="truncate text-xs text-muted-foreground">
                 {formatDay(item.occurred_on, locale)} · {item.wallet?.name}
               </p>
@@ -75,18 +94,65 @@ export function TransactionList({
               )}
             />
             {readOnly ? null : (
-              <ConfirmAction
-                action={deleteTransactionAction}
-                fields={{ id: item.id, transferId: item.transfer_id ?? "" }}
-                title={t("transactions.deleteTitle")}
-                body={isTransfer ? t("transactions.deleteTransferBody") : t("transactions.deleteBody")}
-                confirmLabel={t("common.delete")}
-                trigger={
-                  <Button variant="ghost" size="icon" aria-label={t("common.delete")}>
-                    <Trash2 className="size-4" />
-                  </Button>
-                }
-              />
+              <div className="flex items-center gap-0.5">
+                {canRefund ? (
+                  <FormDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("transactions.refund")}
+                        title={t("transactions.refund")}
+                      >
+                        <RotateCcw className="size-4" />
+                      </Button>
+                    }
+                    title={t("transactions.refundTitle")}
+                  >
+                    {
+                      <TransactionForm
+                        wallets={wallets}
+                        categories={categories}
+                        today={today}
+                        refundOf={{
+                          id: item.id,
+                          walletId: item.wallet_id,
+                          amount: item.amount,
+                          description: item.description,
+                        }}
+                      />
+                    }
+                  </FormDialog>
+                ) : null}
+                {canEdit ? (
+                  <FormDialog
+                    trigger={
+                      <Button variant="ghost" size="icon" aria-label={t("common.edit")} title={t("common.edit")}>
+                        <Pencil className="size-4" />
+                      </Button>
+                    }
+                    title={isTransfer ? t("transactions.editTransfer") : t("transactions.edit")}
+                  >
+                    {isTransfer && item.transfer ? (
+                      <TransferForm wallets={wallets} today={today} transfer={item.transfer} />
+                    ) : (
+                      <TransactionForm wallets={wallets} categories={categories} today={today} transaction={item} />
+                    )}
+                  </FormDialog>
+                ) : null}
+                <ConfirmAction
+                  action={deleteTransactionAction}
+                  fields={{ id: item.id, transferId: item.transfer_id ?? "" }}
+                  title={t("transactions.deleteTitle")}
+                  body={isTransfer ? t("transactions.deleteTransferBody") : t("transactions.deleteBody")}
+                  confirmLabel={t("common.delete")}
+                  trigger={
+                    <Button variant="ghost" size="icon" aria-label={t("common.delete")}>
+                      <Trash2 className="size-4" />
+                    </Button>
+                  }
+                />
+              </div>
             )}
           </li>
         );

@@ -14,6 +14,13 @@ export function localDateTimeToIso(value: string, timeZone: string): string {
   return new Date(new TZDate(y, m - 1, d, hh, mm, 0, timeZone).getTime()).toISOString();
 }
 
+/** Formats a UTC ISO timestamp as "YYYY-MM-DDTHH:mm" in `timeZone` for `<input type="datetime-local">`. */
+export function isoToLocalDateTime(iso: string, timeZone: string): string {
+  const z = new TZDate(new Date(iso).getTime(), timeZone);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${z.getFullYear()}-${pad(z.getMonth() + 1)}-${pad(z.getDate())}T${pad(z.getHours())}:${pad(z.getMinutes())}`;
+}
+
 export async function listEvents(client: Client, range: DateRange, timeZone: string) {
   const { start, end } = rangeBounds(range, timeZone);
   const [timed, allDay] = await Promise.all([

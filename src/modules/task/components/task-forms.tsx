@@ -7,8 +7,9 @@ import { NativeSelect } from "@/components/shared/native-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProjectRow } from "@/types/database";
-import { createProjectAction, createTaskAction } from "../actions";
-import { TASK_PRIORITIES } from "../schemas/task";
+import { createProjectAction, createTaskAction, updateTaskAction } from "../actions";
+import { TASK_PRIORITIES, TASK_STATUSES } from "../schemas/task";
+import type { TaskListItem } from "../services/task-service";
 
 export function QuickTaskForm({ onDone }: { onDone?: () => void }) {
   const t = useTranslations();
@@ -33,22 +34,42 @@ export function QuickTaskForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-export function TaskForm({ projects, onDone }: { projects: Pick<ProjectRow, "id" | "name">[]; onDone?: () => void }) {
+export function TaskForm({
+  projects,
+  task,
+  onDone,
+}: {
+  projects: Pick<ProjectRow, "id" | "name">[];
+  task?: TaskListItem;
+  onDone?: () => void;
+}) {
   const t = useTranslations();
+  const isEdit = Boolean(task);
   return (
-    <ActionForm action={createTaskAction} submitLabel={t("common.create")} onSuccess={onDone}>
+    <ActionForm
+      action={isEdit ? updateTaskAction : createTaskAction}
+      submitLabel={isEdit ? t("common.save") : t("common.create")}
+      onSuccess={onDone}
+    >
+      {task ? <input type="hidden" name="id" value={task.id} /> : null}
       <Field name="title" label={t("tasks.titleField")}>
-        <Input id="title" name="title" required maxLength={200} autoComplete="off" />
+        <Input id="title" name="title" required maxLength={200} defaultValue={task?.title} autoComplete="off" />
       </Field>
       <Field name="description" label={t("common.description")}>
-        <Textarea id="description" name="description" rows={3} maxLength={5000} />
+        <Textarea
+          id="description"
+          name="description"
+          rows={3}
+          maxLength={5000}
+          defaultValue={task?.description ?? ""}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="dueOn" label={t("tasks.dueOn")}>
-          <Input id="dueOn" name="dueOn" type="date" />
+          <Input id="dueOn" name="dueOn" type="date" defaultValue={task?.due_on ?? ""} />
         </Field>
         <Field name="priority" label={t("tasks.priority")}>
-          <NativeSelect id="priority" name="priority" defaultValue="medium">
+          <NativeSelect id="priority" name="priority" defaultValue={task?.priority ?? "medium"}>
             {TASK_PRIORITIES.map((p) => (
               <option key={p} value={p}>
                 {t(`tasks.priorities.${p}`)}
@@ -57,8 +78,19 @@ export function TaskForm({ projects, onDone }: { projects: Pick<ProjectRow, "id"
           </NativeSelect>
         </Field>
       </div>
+      {isEdit ? (
+        <Field name="status" label={t("tasks.status")}>
+          <NativeSelect id="status" name="status" defaultValue={task?.status ?? "todo"}>
+            {TASK_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`tasks.statuses.${s}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      ) : null}
       <Field name="projectId" label={t("tasks.project")}>
-        <NativeSelect id="projectId" name="projectId" defaultValue="">
+        <NativeSelect id="projectId" name="projectId" defaultValue={task?.project_id ?? ""}>
           <option value="">{t("tasks.noProject")}</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>

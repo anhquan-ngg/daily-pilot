@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CategoryRow, Database, TransactionRow } from "@/types/database";
+import type { CategoryFormValues } from "../schemas/category";
 import {
   TRANSACTIONS_PAGE_SIZE,
   type TransactionFilters,
@@ -14,6 +15,14 @@ export type TransactionListItem = Omit<TransactionRow, "amount" | "signed_amount
   signed_amount: number;
   wallet: { name: string } | null;
   category: { name: string; system_key: string | null; color: string | null } | null;
+  transfer: {
+    id: string;
+    from_wallet_id: string;
+    to_wallet_id: string;
+    amount: number;
+    occurred_on: string;
+    note: string | null;
+  } | null;
 };
 
 // Escapes characters that are special in PostgREST filter values and LIKE patterns.
@@ -25,7 +34,7 @@ export async function listTransactions(client: Client, filters: TransactionFilte
   let query = client
     .from("transactions")
     .select(
-      "*, wallet:wallets!transactions_wallet_id_user_id_fkey(name), category:categories(name, system_key, color)",
+      "*, wallet:wallets!transactions_wallet_id_user_id_fkey(name), category:categories(name, system_key, color), transfer:transfers(id, from_wallet_id, to_wallet_id, amount, occurred_on, note)",
       {
         count: "exact",
       },
@@ -51,11 +60,15 @@ export async function listTransactions(client: Client, filters: TransactionFilte
   const { data, count, error } = await query.range(fromIndex, fromIndex + TRANSACTIONS_PAGE_SIZE - 1);
   if (error) throw error;
 
-  const items = (data ?? []).map((row) => ({
-    ...row,
-    amount: Number(row.amount),
-    signed_amount: Number(row.signed_amount),
-  })) as unknown as TransactionListItem[];
+  const items = (data ?? []).map((row) => {
+    const transfer = (row as unknown as { transfer?: { amount: number } | null }).transfer ?? null;
+    return {
+      ...row,
+      amount: Number(row.amount),
+      signed_amount: Number(row.signed_amount),
+      transfer: transfer ? { ...transfer, amount: Number(transfer.amount) } : null,
+    };
+  }) as unknown as TransactionListItem[];
 
   return {
     items,
@@ -65,15 +78,58 @@ export async function listTransactions(client: Client, filters: TransactionFilte
   };
 }
 
-export async function listCategories(client: Client): Promise<CategoryRow[]> {
-  const { data, error } = await client
-    .from("categories")
-    .select("*")
-    .is("archived_at", null)
-    .order("kind")
-    .order("name");
+export async function listCategories(
+  client: Client,
+  options: { includeArchived?: boolean } = {},
+): Promise<CategoryRow[]> {
+  let query = client.from("categories").select("*").order("kind").order("name");
+  if (!options.includeArchived) query = query.is("archived_at", null);
+  const { data, error } = await query;
   if (error) throw error;
   return data;
+}
+
+export function createCategory(client: Client, userId: string, values: CategoryFormValues) {
+  return client
+    .from("categories")
+    .insert({
+      user_id: userId,
+      kind: values.kind,
+      name: values.name,
+      color: values.color ?? null,
+      system_key: null,
+    })
+    .select("id")
+    .single();
+}
+
+export async function updateCategory(client: Client, id: string, values: Omit<CategoryFormValues, "kind">) {
+  const { data, error } = await client
+    .from("categories")
+    .update({
+      name: values.name,
+      color: values.color ?? null,
+    })
+    .eq("id", id)
+    .is("system_key", null)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error };
+  if (!data) return { error: { code: "P0002", message: "Category not found" } };
+  return { error: null };
+}
+
+export async function archiveCategory(client: Client, id: string, archived: boolean) {
+  const { data, error } = await client
+    .from("categories")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", id)
+    .is("system_key", null)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error };
+  if (!data) return { error: { code: "P0002", message: "Category not found" } };
+  return { error: null };
 }
 
 export function createTransaction(client: Client, values: TransactionFormValues) {
@@ -85,6 +141,7 @@ export function createTransaction(client: Client, values: TransactionFormValues)
     p_category_id: values.categoryId ?? null,
     p_description: values.description ?? null,
     p_note: values.note ?? null,
+    p_refund_of_id: values.refundOfId ?? null,
     p_idempotency_key: values.idempotencyKey ?? null,
   });
 }
@@ -92,7 +149,7 @@ export function createTransaction(client: Client, values: TransactionFormValues)
 export function updateTransaction(
   client: Client,
   id: string,
-  values: Omit<TransactionFormValues, "type" | "idempotencyKey">,
+  values: Omit<TransactionFormValues, "type" | "refundOfId" | "idempotencyKey">,
 ) {
   return client.rpc("update_transaction", {
     p_id: id,
@@ -117,6 +174,17 @@ export function createTransfer(client: Client, values: TransferFormValues) {
     p_occurred_on: values.occurredOn,
     p_note: values.note ?? null,
     p_idempotency_key: values.idempotencyKey ?? null,
+  });
+}
+
+export function updateTransfer(client: Client, id: string, values: Omit<TransferFormValues, "idempotencyKey">) {
+  return client.rpc("update_transfer", {
+    p_id: id,
+    p_from_wallet_id: values.fromWalletId,
+    p_to_wallet_id: values.toWalletId,
+    p_amount: values.amount,
+    p_occurred_on: values.occurredOn,
+    p_note: values.note ?? null,
   });
 }
 

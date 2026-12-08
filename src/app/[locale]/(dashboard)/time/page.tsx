@@ -53,6 +53,11 @@ export default async function TimePage({ params, searchParams }: PageProps<"/[lo
           .filter((x) => x.status !== "completed" && x.status !== "cancelled")
           .map(({ id, title }) => ({ id, title }))}
         projects={projects}
+        pomodoro={{
+          focusMinutes: preferences.focus_minutes,
+          shortBreakMinutes: preferences.short_break_minutes,
+          longBreakMinutes: preferences.long_break_minutes,
+        }}
       />
       <RangeFilter preset={preset} range={range} />
       <p className="text-sm text-muted-foreground">
