@@ -1,6 +1,6 @@
 # Continuity
 
-Last updated: 2026-12-07 (verified against local Supabase)
+Last updated: 2026-12-08
 
 ## Current objective
 
@@ -25,6 +25,13 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Updated the shared light/dark design tokens, typography, navigation, cards, and sign-in layout with Testhub as a visual reference. DailyPilot branding, Google OAuth, and authenticated workflows remain in place.
 - Added language and theme controls to sign-in. Changing language preserves the sign-in destination and error state.
 - Verified locally: `pnpm lint`, `pnpm typecheck`, `pnpm test` (120 tests), `pnpm build`, and 16 Playwright tests against the production build (14 smoke checks and 2 authenticated journeys using local Supabase). Checked the login layout in the browser at desktop and mobile widths.
+
+## UI polish (2026-12-08)
+
+- The sign-in page and dashboard navigation display the mixed-case `DailyPilot` wordmark.
+- Amount fields group whole VND with dots as users type (for example, `1.000.000`) in either language. Transactions and transfers still require positive amounts; opening balances can be negative.
+- Shared dropdowns use the light/dark palette, rounded popovers, and clear focus and selected states. Form selects still use native keyboard controls and keep the OS picker on touch devices and browsers without customizable select support.
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (124 tests), `pnpm build`, and 16 Playwright tests against the production build on desktop and mobile with an isolated local Supabase stack.
 
 ## In progress / pending
 

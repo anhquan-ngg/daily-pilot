@@ -134,6 +134,52 @@
 }
 
 @layer components {
+  .native-select {
+    appearance: none;
+  }
+
+  .dark .native-select {
+    color-scheme: dark;
+  }
+
+  .native-select option {
+    @apply bg-popover text-popover-foreground;
+  }
+
+  /* Theme the native picker where supported without replacing the mobile OS picker. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    @media (hover: hover) and (pointer: fine) {
+      .native-select,
+      .native-select::picker(select) {
+        appearance: base-select;
+      }
+
+      .native-select::picker-icon {
+        display: none;
+      }
+
+      .native-select::picker(select) {
+        @apply mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-auth;
+      }
+
+      .native-select option {
+        @apply relative min-h-9 cursor-pointer rounded-lg bg-popover py-2 pr-9 pl-3 text-sm;
+      }
+
+      .native-select option:checked {
+        @apply bg-secondary font-medium text-secondary-foreground;
+      }
+
+      .native-select option:not(:disabled):is(:hover, :focus-visible) {
+        @apply bg-accent text-accent-foreground;
+      }
+
+      .native-select option::checkmark {
+        @apply absolute inset-e-3 text-primary;
+      }
+    }
+  }
+
   .auth-page {
     background-image: radial-gradient(
       ellipse at 50% 0%,

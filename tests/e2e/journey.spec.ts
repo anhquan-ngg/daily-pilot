@@ -41,6 +41,20 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
     await page.getByRole("button", { name: "New wallet" }).click();
     await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill(name);
     await page.getByRole("dialog").getByLabel("Opening balance", { exact: true }).fill(opening);
+    if (name === b) {
+      const walletType = page.getByRole("dialog").getByLabel("Type", { exact: true });
+      if (test.info().project.name === "desktop") {
+        await expect(walletType).toHaveCSS("appearance", "base-select");
+        await walletType.press("Space");
+        await expect(page.locator("select:open")).toHaveCount(1);
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Enter");
+        await expect(walletType).toHaveValue("bank");
+      } else {
+        await expect(walletType).toHaveCSS("appearance", "none");
+        await walletType.selectOption("bank");
+      }
+    }
     await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
     await expect(page.getByRole("link", { name })).toBeVisible();
   }
@@ -55,7 +69,9 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
   await expect(page.getByText(`Salary ${suffix}`, { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "New transaction" }).click();
-  await page.getByRole("dialog").getByLabel("Amount", { exact: true }).fill("120000");
+  const expenseAmount = page.getByRole("dialog").getByLabel("Amount", { exact: true });
+  await expenseAmount.pressSequentially("120000");
+  await expect(expenseAmount).toHaveValue("120.000");
   await page.getByRole("dialog").getByLabel("Wallet", { exact: true }).selectOption({ label: a });
   await page.getByRole("dialog").getByLabel("Description", { exact: true }).fill(`Lunch ${suffix}`);
   await page.getByRole("dialog").getByRole("button", { name: "Add" }).click();
@@ -99,6 +115,14 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
   await page.getByRole("button", { name: "Stop" }).click();
   await expect(page.getByRole("button", { name: "Start timer" })).toBeVisible();
 
+  await page.goto("/vi");
+  if (test.info().project.name === "mobile") {
+    await page.getByRole("button", { name: "M\u1edf menu" }).click();
+  }
+  await expect(page.getByText("DailyPilot", { exact: true }).filter({ visible: true })).toHaveCSS(
+    "text-transform",
+    "none",
+  );
   await page.goto("/en");
   await expect(page.getByText("Net cash flow")).toBeVisible();
   await expect(page.getByText("Total balance")).toBeVisible();

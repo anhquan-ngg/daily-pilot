@@ -8,6 +8,7 @@ test("redirects the root to the default locale", async ({ page }) => {
 
 test("login page renders in Vietnamese and English", async ({ page }) => {
   await page.goto("/vi/login");
+  await expect(page.getByText("DailyPilot", { exact: true })).toHaveCSS("text-transform", "none");
   await expect(page.getByRole("heading", { name: "Đăng nhập DailyPilot" })).toBeVisible();
   await page.goto("/en/login");
   await expect(page.getByRole("heading", { name: "Sign in to DailyPilot" })).toBeVisible();
@@ -16,8 +17,13 @@ test("login page renders in Vietnamese and English", async ({ page }) => {
 
 test("login theme and language controls preserve the sign-in destination", async ({ page }) => {
   await page.goto("/en/login?next=%2Fen%2Fwallets&error=auth");
-  await page.getByRole("button", { name: "Theme", exact: true }).click();
+  const theme = page.getByRole("button", { name: "Theme", exact: true });
+  await theme.press("Enter");
   await page.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
+  await theme.press("Enter");
+  await expect(page.getByRole("menuitemradio", { name: "Dark", checked: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(theme).toBeFocused();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 
   await page.getByRole("button", { name: "Language", exact: true }).click();

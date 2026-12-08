@@ -75,7 +75,7 @@ export function Brand({ collapsed = false }: { collapsed?: boolean }) {
       </span>
       {!collapsed ? (
         <div className="leading-tight">
-          <p className="font-heading text-sm font-bold tracking-wide uppercase">{t("appName")}</p>
+          <p className="font-heading text-sm font-bold tracking-tight">{t("appName")}</p>
           <p className="text-[11px] text-muted-foreground">{t("tagline")}</p>
         </div>
       ) : (
