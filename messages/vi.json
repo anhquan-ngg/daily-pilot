@@ -59,7 +59,14 @@
     "profile": "Hồ sơ",
     "signOut": "Đăng xuất",
     "theme": "Giao diện",
-    "language": "Ngôn ngữ"
+    "language": "Ngôn ngữ",
+    "notificationItems": {
+      "due_today_tasks": "{count} công việc đến hạn hôm nay",
+      "overdue_tasks": "{count} công việc quá hạn",
+      "running_timer": "Bộ đếm giờ đang chạy",
+      "today_events": "{count} sự kiện hôm nay"
+    },
+    "notificationsError": "Không thể tải một số thông báo. Vui lòng thử lại sau."
   },
   "theme": {
     "light": "Sáng",
@@ -164,7 +171,12 @@
       "salary": "Lương",
       "bonus": "Thưởng",
       "other_income": "Thu nhập khác"
-    }
+    },
+    "edit": "Sửa giao dịch",
+    "editTransfer": "Sửa chuyển khoản",
+    "refund": "Hoàn tiền",
+    "refundBadge": "Hoàn tiền",
+    "refundTitle": "Ghi nhận hoàn tiền"
   },
   "tasks": {
     "title": "Công việc",
@@ -251,7 +263,8 @@
       "entertainment": "Giải trí",
       "rest": "Nghỉ ngơi",
       "other": "Khác"
-    }
+    },
+    "pomodoroSummary": "Pomodoro: {focus} phút tập trung · {shortBreak} phút nghỉ ngắn · {longBreak} phút nghỉ dài"
   },
   "insights": {
     "title": "Thống kê",
@@ -295,7 +308,11 @@
       "4": "Thứ năm",
       "5": "Thứ sáu",
       "6": "Thứ bảy"
-    }
+    },
+    "focusMinutes": "Tập trung (phút)",
+    "longBreakMinutes": "Nghỉ dài (phút)",
+    "pomodoroTitle": "Cài đặt Pomodoro",
+    "shortBreakMinutes": "Nghỉ ngắn (phút)"
   },
   "errors": {
     "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
@@ -325,5 +342,16 @@
     "same_wallet": "Hãy chọn ví khác.",
     "invalid_timezone": "Múi giờ không hợp lệ.",
     "generic": "Giá trị không hợp lệ."
+  },
+  "categories": {
+    "archiveBody": "Danh mục đã lưu trữ vẫn giữ lịch sử nhưng không thể chọn cho giao dịch mới.",
+    "archiveTitle": "Lưu trữ danh mục này?",
+    "defaultBadge": "Mặc định",
+    "edit": "Sửa danh mục",
+    "manage": "Danh mục",
+    "new": "Danh mục mới",
+    "showArchived": "Hiện đã lưu trữ",
+    "subtitle": "Quản lý danh mục thu nhập và chi tiêu tùy chỉnh.",
+    "title": "Danh mục"
   }
 }

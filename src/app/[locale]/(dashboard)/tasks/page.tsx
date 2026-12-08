@@ -104,7 +104,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[l
       {tasks.length === 0 ? (
         <EmptyState icon={ListChecks} message={t("empty")} />
       ) : (
-        <TaskList tasks={tasks} today={today} />
+        <TaskList tasks={tasks} today={today} projects={projects} />
       )}
     </>
   );

@@ -36,11 +36,16 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 ## Wallet type filter (2026-12-08)
 
 - Added a wallet type filter (`cash`, `bank`, `e_wallet`, `savings`, `credit_card`, `other`) to `/wallets` using `NativeSelect`, preserving the `archived=1` toggle.
+## Edit, refund, categories, Pomodoro & notifications (2026-12-08)
+
+- Added edit dialogs/forms for transactions (`update_transaction`), transfers (`update_transfer`), tasks (`updateTask`), and calendar events (`updateEvent`).
+- Added expense refund recording (`refund_of_id`) from `TransactionList` and refund badge indicators.
+- Added custom category management (`CategoryManager` on `/transactions` and `/settings`) supporting create/edit/archive/restore while keeping the 12 seeded default categories protected.
+- Exposed Pomodoro durations (`focus_minutes`, `short_break_minutes`, `long_break_minutes`) in Settings and Time Tracking, and wired `NotificationMenu` to live overdue tasks, due-today tasks, today's events, and running timer status.
 
 ## In progress / pending
 
-- Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, notifications, Telegram, Google Calendar.
-- Missing UI: refunds, category management, editing existing transactions/tasks/events.
+- Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.
 
 ## Decisions
 

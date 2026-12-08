@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/auth/context";
 import { todayIn } from "@/lib/utils/dates";
 import { TransactionActionsBar } from "@/modules/transaction/components/transaction-actions-bar";
+import { CategoryManagerDialog } from "@/modules/transaction/components/category-manager";
 import { TransactionFiltersForm } from "@/modules/transaction/components/transaction-filters";
 import { TransactionList } from "@/modules/transaction/components/transaction-list";
 import { transactionFilterSchema } from "@/modules/transaction/schemas/transaction";
@@ -31,10 +32,12 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
   const { client, preferences } = await getAppContext(locale);
   const [wallets, categories, result] = await Promise.all([
     listWallets(client, { includeArchived: true }),
-    listCategories(client),
+    listCategories(client, { includeArchived: true }),
     listTransactions(client, filters),
   ]);
   const activeWallets = wallets.filter((w) => !w.archived_at);
+  const activeCategories = categories.filter((c) => !c.archived_at);
+  const today = todayIn(preferences.timezone);
 
   const query = (page: number) => ({ ...filterParams(filters), page: String(page) });
 
@@ -44,16 +47,13 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
         title={t("transactions.title")}
         actions={
           <>
+            <CategoryManagerDialog categories={categories} />
             <Button asChild variant="outline" size="sm">
               <a href={`/api/v1/transactions/export?${new URLSearchParams(filterParams(filters))}`}>
                 {t("transactions.exportCsv")}
               </a>
             </Button>
-            <TransactionActionsBar
-              wallets={activeWallets}
-              categories={categories}
-              today={todayIn(preferences.timezone)}
-            />
+            <TransactionActionsBar wallets={activeWallets} categories={activeCategories} today={today} />
           </>
         }
       />
@@ -62,7 +62,13 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
         <EmptyState icon={Receipt} message={t("transactions.empty")} />
       ) : (
         <>
-          <TransactionList items={result.items} currency={preferences.currency} />
+          <TransactionList
+            items={result.items}
+            currency={preferences.currency}
+            wallets={wallets}
+            categories={categories}
+            today={today}
+          />
           <nav className="flex items-center justify-between" aria-label="Pagination">
             <Button asChild variant="outline" size="sm" disabled={result.page <= 1}>
               <Link

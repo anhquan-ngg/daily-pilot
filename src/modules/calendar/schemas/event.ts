@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { isoDateSchema, optionalText } from "@/lib/validation/common";
+import { DEFAULT_TIMEZONE } from "@/lib/utils/dates";
+import { isoDateSchema, optionalText, uuidSchema } from "@/lib/validation/common";
 
 export const EVENT_CATEGORIES = ["general", "work", "personal", "health", "study", "finance", "time_block"] as const;
 
@@ -29,6 +30,21 @@ export const eventFormSchema = z
       ctx.addIssue({ code: "custom", path: ["end"], message: "end_before_start" });
     }
   });
+
+const SUPPORTED_TIMEZONES = new Set(Intl.supportedValuesOf("timeZone"));
+
+/** Extra fields sent when editing: the zone the form was rendered in and the stored instants it started from. */
+export const eventUpdateSchema = eventFormSchema.and(
+  z.object({
+    id: uuidSchema,
+    timeZone: z
+      .string()
+      .refine((tz) => tz === DEFAULT_TIMEZONE || SUPPORTED_TIMEZONES.has(tz), { message: "invalid_timezone" })
+      .optional(),
+    originalStartsAt: z.iso.datetime({ offset: true }).optional(),
+    originalEndsAt: z.iso.datetime({ offset: true }).optional(),
+  }),
+);
 
 export type EventFormInput = z.input<typeof eventFormSchema>;
 export type EventFormValues = z.output<typeof eventFormSchema>;
