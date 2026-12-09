@@ -241,6 +241,9 @@
     "empty": "No events in this period.",
     "deleteTitle": "Delete this event?",
     "deleteBody": "This cannot be undone.",
+    "rescheduled": "Event time updated.",
+    "dragHint": "Drag an event to change its day or time, or drag its bottom edge to change when it ends. On touch screens, press and hold, then drag. Select an event to edit or delete it.",
+    "dragHintMonth": "Drag an event to another day to reschedule it; its time and length stay the same. Select an event to edit or delete it.",
     "categories": {
       "general": "General",
       "work": "Work",
@@ -332,6 +335,7 @@
     "not_found": "That item no longer exists.",
     "invalid": "Some values are invalid. Please check the form.",
     "conflict": "That already exists.",
+    "stale": "This item was changed elsewhere. The latest version has been loaded.",
     "in_use": "This item is still referenced by other records.",
     "archived": "That item is archived.",
     "refund_exceeds": "Refunds cannot exceed the original amount.",

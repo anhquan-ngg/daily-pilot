@@ -230,6 +230,9 @@
     "empty": "Không có sự kiện trong khoảng thời gian này.",
     "deleteTitle": "Xóa sự kiện này?",
     "deleteBody": "Hành động này không thể hoàn tác.",
+    "rescheduled": "Đã cập nhật thời gian sự kiện.",
+    "dragHint": "Kéo sự kiện để đổi ngày giờ, kéo mép dưới để đổi giờ kết thúc. Trên điện thoại, nhấn giữ rồi kéo. Chọn sự kiện để sửa hoặc xóa.",
+    "dragHintMonth": "Kéo sự kiện sang ngày khác để dời lịch, giờ và thời lượng được giữ nguyên. Chọn sự kiện để sửa hoặc xóa.",
     "categories": {
       "general": "Chung",
       "work": "Công việc",
@@ -321,6 +324,7 @@
     "not_found": "Mục này không còn tồn tại.",
     "invalid": "Một số giá trị không hợp lệ. Vui lòng kiểm tra lại biểu mẫu.",
     "conflict": "Mục này đã tồn tại.",
+    "stale": "Mục này vừa được thay đổi ở nơi khác. Dữ liệu mới nhất đã được tải lại.",
     "in_use": "Mục này vẫn đang được các bản ghi khác sử dụng.",
     "archived": "Mục này đã được lưu trữ.",
     "refund_exceeds": "Số tiền hoàn không được vượt quá số tiền gốc.",

@@ -1,7 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CalendarEventRow, Database } from "@/types/database";
-import type { EventFormValues } from "../schemas/event";
+import type { EventFormValues, EventReschedule } from "../schemas/event";
 import { rangeBounds, type DateRange } from "@/lib/utils/dates";
 
 type Client = SupabaseClient<Database>;
@@ -132,6 +132,41 @@ export function updateEvent(
     .eq("id", id)
     .select("id")
     .single();
+}
+
+/** Postgres `serialization_failure`, mapped to the `stale` error code. */
+const STALE_WRITE = { code: "40001", message: "Event changed since it was loaded" };
+
+/**
+ * Moves or resizes an event without touching its other fields. The update only matches the version the client
+ * rendered, so a drag based on stale data is rejected instead of overwriting a newer edit.
+ */
+export async function rescheduleEvent(client: Client, schedule: EventReschedule) {
+  const { data, error } = await client
+    .from("calendar_events")
+    .update(
+      schedule.allDay
+        ? {
+            all_day: true,
+            start_date: schedule.startDate,
+            end_date: schedule.endDate,
+            starts_at: null,
+            ends_at: null,
+          }
+        : {
+            all_day: false,
+            start_date: null,
+            end_date: null,
+            starts_at: new Date(schedule.startsAt).toISOString(),
+            ends_at: new Date(schedule.endsAt).toISOString(),
+          },
+    )
+    .eq("id", schedule.id)
+    .eq("updated_at", schedule.expectedUpdatedAt)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error };
+  return { error: data ? null : STALE_WRITE };
 }
 
 export function deleteEvent(client: Client, id: string) {

@@ -46,5 +46,38 @@ export const eventUpdateSchema = eventFormSchema.and(
   }),
 );
 
+const instant = z.iso.datetime({ offset: true });
+
+/**
+ * A drag-and-drop move or resize. Only the schedule changes; `expectedUpdatedAt` rejects the write when the event
+ * was edited elsewhere after the calendar was rendered.
+ */
+export const eventRescheduleSchema = z
+  .discriminatedUnion("allDay", [
+    z.object({
+      id: uuidSchema,
+      expectedUpdatedAt: instant,
+      allDay: z.literal(true),
+      startDate: isoDateSchema,
+      endDate: isoDateSchema,
+    }),
+    z.object({
+      id: uuidSchema,
+      expectedUpdatedAt: instant,
+      allDay: z.literal(false),
+      startsAt: instant,
+      endsAt: instant,
+    }),
+  ])
+  .superRefine((value, ctx) => {
+    const ordered = value.allDay
+      ? value.endDate >= value.startDate
+      : new Date(value.endsAt).getTime() > new Date(value.startsAt).getTime();
+    if (!ordered)
+      ctx.addIssue({ code: "custom", path: [value.allDay ? "endDate" : "endsAt"], message: "end_before_start" });
+  });
+
+export type EventReschedule = z.output<typeof eventRescheduleSchema>;
+
 export type EventFormInput = z.input<typeof eventFormSchema>;
 export type EventFormValues = z.output<typeof eventFormSchema>;

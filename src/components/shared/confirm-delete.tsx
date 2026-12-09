@@ -27,6 +27,7 @@ export function ConfirmAction({
   trigger,
   successMessage,
   destructive = true,
+  onSuccess,
 }: {
   action: (prev: State, formData: FormData) => Promise<State>;
   fields: Record<string, string>;
@@ -36,6 +37,7 @@ export function ConfirmAction({
   trigger: ReactNode;
   successMessage?: string;
   destructive?: boolean;
+  onSuccess?: () => void;
 }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
@@ -44,6 +46,7 @@ export function ConfirmAction({
     if (result?.ok) {
       toast.success(successMessage ?? t("common.deleted"));
       setOpen(false);
+      onSuccess?.();
     }
     return result;
   }, null);
