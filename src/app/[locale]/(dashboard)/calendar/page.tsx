@@ -77,7 +77,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
               <ChevronLeft className="size-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={nav(today)}>{tc("today")}</Link>
           </Button>
           <Button asChild variant="outline" size="icon" aria-label={tc("next")}>

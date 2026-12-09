@@ -94,12 +94,16 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
   await expect(page.getByRole("button", { name: "Reopen" }).first()).toBeVisible();
 
   await page.goto("/en/time");
-  await page.getByRole("button", { name: "Start timer" }).click();
+  const startTimer = page.getByRole("button", { name: "Start timer", exact: true });
+  const stopTimer = page.getByRole("button", { name: "Stop", exact: true });
+  await expect(startTimer).toHaveCSS("height", "32px");
+  await startTimer.click();
   await expect(page.getByRole("timer")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("timer")).toBeVisible();
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Start timer" })).toBeVisible();
+  await expect(stopTimer).toHaveCSS("height", "32px");
+  await stopTimer.click();
+  await expect(startTimer).toBeVisible();
 
   await page.goto("/vi");
   if (test.info().project.name === "mobile") {

@@ -48,7 +48,7 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
         actions={
           <>
             <CategoryManagerDialog categories={categories} />
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline">
               <a href={`/api/v1/transactions/export?${new URLSearchParams(filterParams(filters))}`}>
                 {t("transactions.exportCsv")}
               </a>

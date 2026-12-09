@@ -59,7 +59,7 @@ export function RangeFilter({ preset, range }: { preset: RangePreset; range: Dat
             required
           />
           <Input type="date" name="to" defaultValue={range.to} aria-label={tc("to")} className="w-auto" required />
-          <Button type="submit" size="sm" variant="secondary">
+          <Button type="submit" variant="secondary">
             {tc("filter")}
           </Button>
         </form>
