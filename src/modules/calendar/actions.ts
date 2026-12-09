@@ -25,18 +25,15 @@ function normalize(formData: FormData) {
 
 export async function createEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const timeZone = await userTimeZone();
-  return runAuthed(eventFormSchema, normalize(formData), ({ client, user }, values) =>
-    createEvent(client, user.id, values, timeZone),
+  return runAuthed(eventFormSchema(timeZone), normalize(formData), ({ client, user }, values) =>
+    createEvent(client, user.id, values),
   );
 }
 
 export async function updateEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const preferenceTimeZone = await userTimeZone();
-  return runAuthed(eventUpdateSchema, normalize(formData), ({ client }, values) =>
-    updateEvent(client, values.id, values, values.timeZone ?? preferenceTimeZone, {
-      startsAt: values.originalStartsAt,
-      endsAt: values.originalEndsAt,
-    }),
+  return runAuthed(eventUpdateSchema(preferenceTimeZone), normalize(formData), ({ client }, values) =>
+    updateEvent(client, values.id, values),
   );
 }
 

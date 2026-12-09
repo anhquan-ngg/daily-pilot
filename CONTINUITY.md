@@ -53,6 +53,12 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (173 tests), `pnpm build`, and the full Playwright suite (18 passed, 2 skipped on purpose; this includes the new `tests/e2e/calendar.spec.ts` with mouse dragging on desktop and long-press touch dragging on mobile) against a production build and the local Supabase stack. Checked week, month and mobile layouts in screenshots.
 - Limitations: no dragging in month view on phones (event chips are hidden below `sm`). Drags cannot turn timed events into all-day events or the reverse. Resizing works only on the end edge, within the day the drag started on. There is no undo toast. The week grid is cramped at 390 px, so the day view is the better choice on phones.
 
+## PR #11 follow-up (2026-12-09)
+
+- Calendar review fixes: closing the editor restores focus to the event (or the grid if it disappeared); old async completions cannot close a newly opened editor; pending moves cannot open an editor with optimistic times; adjacent short events use separate columns when their rendered boxes would overlap; timed form validation checks resolved instants so events across the repeated DST hour can still be edited.
+- Added `pnpm db:start:lean` for normal local development and authenticated E2E. In one idle Docker Desktop measurement, the four required containers used about 190 MiB versus 1.97 GiB for the full stack. `pnpm db:start` still starts the full stack. See [local setup](./docs/development/LOCAL_SETUP.md).
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (178 passed), `pnpm build`, and Playwright on the production build against isolated lean Supabase (21 passed, 5 intentionally skipped by device). E2E uses local password sign-in, not interactive Google OAuth.
+
 ## In progress / pending
 
 - Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.

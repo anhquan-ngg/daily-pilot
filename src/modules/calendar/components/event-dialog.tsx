@@ -2,37 +2,54 @@
 
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState, type RefObject } from "react";
 import { ConfirmAction } from "@/components/shared/confirm-delete";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { Button } from "@/components/ui/button";
 import type { CalendarEventRow } from "@/types/database";
 import { deleteEventAction } from "../actions";
-import { isoToLocalDateTime } from "../services/calendar-service";
+import { isoToLocalDateTime } from "../utils/date-time";
 import { EventForm } from "./event-form";
 
 /** One edit/delete dialog shared by every event on a calendar grid. */
-export function useEventDialog(events: CalendarEventRow[], timeZone: string) {
+export function useEventDialog(events: CalendarEventRow[], timeZone: string, gridRef: RefObject<HTMLElement | null>) {
   const t = useTranslations();
-  const [selected, setSelected] = useState<CalendarEventRow | null>(null);
-  const [open, setOpen] = useState(false);
-  // The live row when it is still listed; the clicked copy while the dialog closes after a delete.
+  const [session, setSession] = useState<{
+    key: number;
+    open: boolean;
+    selected: CalendarEventRow;
+    opener: HTMLElement;
+  } | null>(null);
+  const selected = session?.selected;
   const event = selected ? (events.find((candidate) => candidate.id === selected.id) ?? selected) : null;
+  const sessionKey = session?.key;
 
-  const openEvent = useCallback((target: CalendarEventRow) => {
-    setSelected(target);
-    setOpen(true);
+  const openEvent = useCallback((target: CalendarEventRow, opener: HTMLElement) => {
+    setSession((current) => ({ key: (current?.key ?? 0) + 1, open: true, selected: target, opener }));
   }, []);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setSession((current) => (current?.open && current.key === sessionKey ? { ...current, open: false } : current));
+  }, [sessionKey]);
 
   const defaultDate = event
     ? (event.start_date ?? (event.starts_at ? isoToLocalDateTime(event.starts_at, timeZone).slice(0, 10) : ""))
     : "";
 
   const dialog = (
-    <FormDialog open={open && event !== null} onOpenChange={setOpen} title={t("calendar.edit")}>
+    <FormDialog
+      open={session?.open ?? false}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+      onCloseAutoFocus={(focusEvent) => {
+        focusEvent.preventDefault();
+        session?.opener.focus({ preventScroll: true });
+        if (document.activeElement !== session?.opener) gridRef.current?.focus({ preventScroll: true });
+      }}
+      title={t("calendar.edit")}
+    >
       {event ? (
-        <>
+        <Fragment key={sessionKey}>
           <EventForm
             key={`${event.id}-${event.updated_at}`}
             defaultDate={defaultDate}
@@ -55,7 +72,7 @@ export function useEventDialog(events: CalendarEventRow[], timeZone: string) {
               }
             />
           </div>
-        </>
+        </Fragment>
       ) : null}
     </FormDialog>
   );

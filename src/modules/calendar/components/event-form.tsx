@@ -12,7 +12,7 @@ import { DEFAULT_TIMEZONE } from "@/lib/utils/dates";
 import type { CalendarEventRow } from "@/types/database";
 import { createEventAction, updateEventAction } from "../actions";
 import { EVENT_CATEGORIES } from "../schemas/event";
-import { isoToLocalDateTime } from "../services/calendar-service";
+import { isoToLocalDateTime } from "../utils/date-time";
 
 export function EventForm({
   defaultDate,

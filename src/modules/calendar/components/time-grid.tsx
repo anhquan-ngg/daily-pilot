@@ -34,14 +34,18 @@ export function TimeGrid({
   const t = useTranslations("calendar");
   const hintId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { shown, pending, active, handlers, dialog, formatTime } = useCalendarBoard(events, timeZone, scrollRef);
+  const { shown, pending, active, handlers, dialog, gridRef, formatTime } = useCalendarBoard(
+    events,
+    timeZone,
+    scrollRef,
+  );
   const range = { from: days[0], to: days[days.length - 1] };
   const allDayByDay = groupEventsByDay(
     shown.filter((event) => event.all_day),
     range,
     timeZone,
   );
-  const segmentsByDay = new Map(days.map((day) => [day, layoutDay(shown, day, timeZone)]));
+  const segmentsByDay = new Map(days.map((day) => [day, layoutDay(shown, day, timeZone, MIN_EVENT_PX / MINUTE_PX)]));
   const columns = { gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` };
   const isWeek = days.length > 1;
   const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
@@ -62,7 +66,7 @@ export function TimeGrid({
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div ref={gridRef} tabIndex={-1} aria-describedby={hintId} className="overflow-hidden rounded-xl border bg-card">
         <div className={cn("grid border-b bg-muted/50 text-xs", GUTTER)} style={columns}>
           <div />
           {days.map((day) => {
@@ -165,7 +169,7 @@ export function TimeGrid({
                     const { event } = segment;
                     const dragging = active?.eventId === event.id;
                     const busy = pending.has(event.id);
-                    const height = Math.max((segment.endMinute - segment.startMinute) * MINUTE_PX, MIN_EVENT_PX);
+                    const height = (segment.endMinute - segment.startMinute) * MINUTE_PX;
                     return (
                       <button
                         key={event.id}

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import type { Database } from "@/types/database";
-import { isoToLocalDateTime, localDateTimeToIso, rescheduleEvent, resolveLocalDateTime } from "./calendar-service";
+import { isoToLocalDateTime, localDateTimeToIso, resolveLocalDateTime } from "../utils/date-time";
+import { rescheduleEvent } from "./calendar-service";
 
 type Call = { method: string; args: unknown[] };
 

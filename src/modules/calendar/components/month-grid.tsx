@@ -28,12 +28,12 @@ export function MonthGrid({
 }) {
   const t = useTranslations("calendar");
   const hintId = useId();
-  const { shown, pending, active, handlers, dialog, formatStart } = useCalendarBoard(events, timeZone);
+  const { shown, pending, active, handlers, dialog, gridRef, formatStart } = useCalendarBoard(events, timeZone);
   const byDay = groupEventsByDay(shown, { from: days[0], to: days[days.length - 1] }, timeZone);
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div ref={gridRef} tabIndex={-1} aria-describedby={hintId} className="overflow-hidden rounded-xl border bg-card">
         <div className="grid grid-cols-7 border-b bg-muted/50 text-center text-xs font-medium text-muted-foreground">
           {days.slice(0, 7).map((d) => (
             <div key={d} className="py-2">

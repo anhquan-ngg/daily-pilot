@@ -212,11 +212,14 @@ describe("layoutDay", () => {
   const at = (id: string, start: string, end: string) =>
     event({ id, starts_at: `2026-03-02T${start}:00+07:00`, ends_at: `2026-03-02T${end}:00+07:00` });
 
+  const minDisplayMinutes = 25;
+
   it("places overlapping events side by side and leaves separate ones full width", () => {
     const segments = layoutDay(
       [at("a", "09:00", "10:00"), at("b", "09:30", "11:00"), at("c", "10:00", "10:30"), at("d", "13:00", "14:00")],
       "2026-03-02",
       VN,
+      minDisplayMinutes,
     );
     const byId = Object.fromEntries(segments.map((s) => [s.event.id, s]));
     expect(byId.a).toMatchObject({ startMinute: 540, endMinute: 600, column: 0, columns: 2 });
@@ -225,15 +228,30 @@ describe("layoutDay", () => {
     expect(byId.d).toMatchObject({ column: 0, columns: 1 });
   });
 
+  it("keeps adjacent short events from covering each other without splitting adjacent hour-long events", () => {
+    const segments = layoutDay(
+      [at("a", "09:00", "09:15"), at("b", "09:15", "09:30"), at("c", "10:00", "11:00"), at("d", "11:00", "12:00")],
+      "2026-03-02",
+      VN,
+      minDisplayMinutes,
+    );
+    expect(segments).toMatchObject([
+      { startMinute: 540, endMinute: 565, column: 0, columns: 2 },
+      { startMinute: 555, endMinute: 580, column: 1, columns: 2 },
+      { column: 0, columns: 1 },
+      { column: 0, columns: 1 },
+    ]);
+  });
+
   it("clips events that span midnight and marks which part holds the real start and end", () => {
     const overnight = event({ id: "n", starts_at: "2026-03-01T22:00:00+07:00", ends_at: "2026-03-02T02:00:00+07:00" });
-    expect(layoutDay([overnight], "2026-03-01", VN)[0]).toMatchObject({
+    expect(layoutDay([overnight], "2026-03-01", VN, minDisplayMinutes)[0]).toMatchObject({
       startMinute: 1320,
       endMinute: 1440,
       isStart: true,
       isEnd: false,
     });
-    expect(layoutDay([overnight], "2026-03-02", VN)[0]).toMatchObject({
+    expect(layoutDay([overnight], "2026-03-02", VN, minDisplayMinutes)[0]).toMatchObject({
       startMinute: 0,
       endMinute: 120,
       isStart: false,
@@ -243,7 +261,7 @@ describe("layoutDay", () => {
 
   it("skips all-day events and events that end exactly at midnight of the day", () => {
     const before = event({ id: "x", starts_at: "2026-03-01T23:00:00+07:00", ends_at: "2026-03-02T00:00:00+07:00" });
-    expect(layoutDay([holiday, before], "2026-03-02", VN)).toEqual([]);
-    expect(layoutDay([before], "2026-03-01", VN)[0]).toMatchObject({ endMinute: 1440, isEnd: true });
+    expect(layoutDay([holiday, before], "2026-03-02", VN, minDisplayMinutes)).toEqual([]);
+    expect(layoutDay([before], "2026-03-01", VN, minDisplayMinutes)[0]).toMatchObject({ endMinute: 1440, isEnd: true });
   });
 });

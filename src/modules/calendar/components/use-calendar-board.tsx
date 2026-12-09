@@ -1,9 +1,9 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useCallback, useMemo, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { useCallback, useMemo, useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import type { CalendarEventRow } from "@/types/database";
-import { isoToLocalDateTime } from "../services/calendar-service";
+import { isoToLocalDateTime } from "../utils/date-time";
 import { applySchedule, formatClock, type DragKind } from "../utils/drag";
 import { useCalendarDrag } from "./use-calendar-drag";
 import { useEventDialog } from "./event-dialog";
@@ -18,7 +18,8 @@ export function useCalendarBoard(
   const locale = useLocale();
   const { events: saved, pending, reschedule } = useOptimisticEvents(events);
   const { active, begin, isDragClick } = useCalendarDrag({ timeZone, onDrop: reschedule, scrollRef });
-  const { openEvent, dialog } = useEventDialog(saved, timeZone);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { openEvent, dialog } = useEventDialog(saved, timeZone, gridRef);
 
   const shown = useMemo(() => {
     if (!active?.preview) return saved;
@@ -31,9 +32,9 @@ export function useCalendarBoard(
       onPointerDown: (pointer: PointerEvent) => {
         if (!pending.has(event.id)) begin(pointer, event, kind);
       },
-      onClick: (click: MouseEvent) => {
+      onClick: (click: MouseEvent<HTMLButtonElement>) => {
         click.stopPropagation();
-        if (!isDragClick()) openEvent(event);
+        if (!isDragClick() && !pending.has(event.id)) openEvent(event, click.currentTarget);
       },
     }),
     [begin, isDragClick, openEvent, pending],
@@ -52,5 +53,5 @@ export function useCalendarBoard(
     [formatStart, locale, timeZone],
   );
 
-  return { shown, pending, active, handlers, dialog, formatTime, formatStart };
+  return { shown, pending, active, handlers, dialog, gridRef, formatTime, formatStart };
 }

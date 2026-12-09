@@ -1,6 +1,6 @@
 import type { CalendarEventRow } from "@/types/database";
 import { dayBounds } from "@/lib/utils/dates";
-import { isoToLocalDateTime, localDateTimeToIso, utcOffsetMinutes } from "../services/calendar-service";
+import { isoToLocalDateTime, localDateTimeToIso, utcOffsetMinutes } from "./date-time";
 import type { EventReschedule } from "../schemas/event";
 
 export const DAY_MINUTES = 24 * 60;
@@ -186,9 +186,15 @@ export type TimedSegment = {
 
 /**
  * Clips timed events to local day `day` and places overlapping ones side by side: each group of transitively
- * overlapping segments shares one column count, and each segment takes the first free column.
+ * overlapping segments shares one column count, and each segment takes the first free column. Overlap is based on
+ * the rendered extent, including any minimum height needed to keep short events interactive.
  */
-export function layoutDay(events: CalendarEventRow[], day: string, timeZone: string): TimedSegment[] {
+export function layoutDay(
+  events: CalendarEventRow[],
+  day: string,
+  timeZone: string,
+  minDisplayMinutes: number,
+): TimedSegment[] {
   const { start: dayStart, end: dayEnd } = dayBounds(day, timeZone);
   const segments: TimedSegment[] = [];
   for (const event of events) {
@@ -199,7 +205,8 @@ export function layoutDay(events: CalendarEventRow[], day: string, timeZone: str
     const isStart = start >= dayStart.getTime();
     const isEnd = end <= dayEnd.getTime();
     const startMinute = isStart ? minuteOfDay(isoToLocalDateTime(event.starts_at, timeZone)) : 0;
-    const endMinute = end >= dayEnd.getTime() ? DAY_MINUTES : minuteOfDay(isoToLocalDateTime(event.ends_at, timeZone));
+    const wallEnd = end >= dayEnd.getTime() ? DAY_MINUTES : minuteOfDay(isoToLocalDateTime(event.ends_at, timeZone));
+    const endMinute = Math.min(DAY_MINUTES, Math.max(wallEnd, startMinute + minDisplayMinutes));
     segments.push({ event, startMinute, endMinute, isStart, isEnd, column: 0, columns: 1 });
   }
   segments.sort(
