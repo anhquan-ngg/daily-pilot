@@ -76,7 +76,14 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[l
       </div>
       <form method="get" className="grid gap-3 sm:grid-cols-4">
         <input type="hidden" name="view" value={filters.view} />
-        <Input name="q" defaultValue={filters.q} placeholder={tc("search")} aria-label={tc("search")} maxLength={100} />
+        <Input
+          name="q"
+          defaultValue={filters.q}
+          placeholder={tc("search")}
+          aria-label={tc("search")}
+          maxLength={100}
+          className="h-10 md:h-9"
+        />
         <NativeSelect name="priority" defaultValue={filters.priority ?? ""} aria-label={t("priority")}>
           <option value="">
             {t("priority")}: {tc("all")}
@@ -97,7 +104,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[l
             </option>
           ))}
         </NativeSelect>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" size="lg" className="max-md:h-10">
           {tc("filter")}
         </Button>
       </form>

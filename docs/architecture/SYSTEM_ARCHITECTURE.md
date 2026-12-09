@@ -37,6 +37,10 @@ layer, and wrapping it again would be a placeholder abstraction. Services receiv
 - **Timers** persist `started_at`; the UI recomputes elapsed time from it on every tick.
 - **Money** is `bigint` in Postgres and `number` in JavaScript, bounded to `Number.MAX_SAFE_INTEGER` by a CHECK constraint.
 
+## Button sizing
+
+Use the shared `Button` variants: `default` for labeled toolbar and page actions and `icon` for their square icon-only peers. Both are 32 px high; let translated labels determine width. Keep compact variants for dense controls such as pagination and dialog close buttons. In a mixed filter row, match the height of adjacent fields; the task filter preserves the native select's 40 px on small screens and 36 px at `md` and above.
+
 ## Request examples
 
 - *Create expense*: form -> `createTransactionAction` -> Zod -> `create_transaction` RPC (idempotency key from the form) -> revalidate.

@@ -41,7 +41,7 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
     <div className="auth-page grid min-h-dvh grid-rows-[auto_1fr]">
       <header className="flex justify-end gap-2 px-4 py-4 sm:px-8">
         <LocaleSwitcher loginSearch={{ next, error: errorParam }} />
-        <ThemeSwitcher />
+        <ThemeSwitcher onLogin />
       </header>
       <main className="grid place-items-center px-4 pt-6 pb-16 sm:pb-24">
         <div className="auth-panel w-full max-w-md space-y-6">

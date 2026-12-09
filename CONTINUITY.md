@@ -59,6 +59,12 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Added `pnpm db:start:lean` for normal local development and authenticated E2E. In one idle Docker Desktop measurement, the four required containers used about 190 MiB versus 1.97 GiB for the full stack. `pnpm db:start` still starts the full stack. See [local setup](./docs/development/LOCAL_SETUP.md).
 - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (178 passed), `pnpm build`, and Playwright on the production build against isolated lean Supabase (21 passed, 5 intentionally skipped by device). E2E uses local password sign-in, not interactive Google OAuth.
 
+## Button sizing follow-up (2026-12-09)
+
+- Calendar navigation uses the same 32 px height for Today and both arrows; the Today label keeps its natural width. Quick Add uses the standard action height on all dashboard pages and stays square and icon-only on phones.
+- Matched the dashboard theme trigger to the other topbar icons and both sign-in preferences to 44 px. Aligned page actions in Transactions and Wallets, category creation, custom-range and task filters, and the timer's Start/Stop buttons. Compact pagination and row actions are unchanged.
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (178 passed), `pnpm build`, and Playwright on the local production build (25 passed, 5 intentionally skipped by device). Visually checked the requested Vietnamese month view at desktop and mobile sizes.
+
 ## In progress / pending
 
 - Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.

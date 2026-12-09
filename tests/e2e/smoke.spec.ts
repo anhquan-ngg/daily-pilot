@@ -18,6 +18,9 @@ test("login page renders in Vietnamese and English", async ({ page }) => {
 test("login theme and language controls preserve the sign-in destination", async ({ page }) => {
   await page.goto("/en/login?next=%2Fen%2Fwallets&error=auth");
   const theme = page.getByRole("button", { name: "Theme", exact: true });
+  const language = page.getByRole("button", { name: "Language", exact: true });
+  await expect(theme).toHaveCSS("height", "44px");
+  await expect(language).toHaveCSS("height", "44px");
   await theme.press("Enter");
   await page.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
   await theme.press("Enter");

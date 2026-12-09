@@ -15,7 +15,7 @@ import {
 
 const subscribe = () => () => {};
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ onLogin = false }: { onLogin?: boolean }) {
   const t = useTranslations();
   const { theme = "system", setTheme } = useTheme();
   // The stored theme is unknown on the server, so render a neutral icon until hydrated.
@@ -32,7 +32,7 @@ export function ThemeSwitcher() {
           variant="ghost"
           size="icon"
           aria-label={t("nav.theme")}
-          className="size-11 rounded-full border-border bg-card shadow-panel md:size-9"
+          className={onLogin ? "size-11 rounded-full border-border bg-card shadow-panel" : undefined}
         >
           <Icon className="size-4" />
         </Button>

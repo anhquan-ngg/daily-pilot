@@ -65,7 +65,7 @@ function RunningTimer({ running }: { running: Running }) {
         </p>
       </div>
       <form action={action}>
-        <Button type="submit" variant="destructive" size="lg" disabled={pending}>
+        <Button type="submit" variant="destructive" disabled={pending}>
           <Square className="size-4" />
           {t("time.stopTimer")}
         </Button>

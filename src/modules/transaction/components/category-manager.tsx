@@ -76,7 +76,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
         </div>
         <FormDialog
           trigger={
-            <Button size="sm">
+            <Button>
               <Plus className="size-4" />
               {t("categories.new")}
             </Button>
@@ -175,7 +175,7 @@ export function CategoryManagerDialog({ categories }: { categories: CategoryRow[
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <Tag className="size-4" />
           {t("manage")}
         </Button>

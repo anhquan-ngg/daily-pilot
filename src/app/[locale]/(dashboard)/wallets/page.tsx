@@ -43,7 +43,7 @@ export default async function WalletsPage({ params, searchParams }: PageProps<"/
         title={t("wallets.title")}
         actions={
           <>
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="ghost">
               <Link
                 href={{
                   pathname: "/wallets",
