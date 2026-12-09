@@ -6,8 +6,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
 import { DEFAULT_TIMEZONE } from "@/lib/utils/dates";
-import { eventFormSchema, eventUpdateSchema } from "./schemas/event";
-import { createEvent, deleteEvent, updateEvent } from "./services/calendar-service";
+import { eventFormSchema, eventRescheduleSchema, eventUpdateSchema } from "./schemas/event";
+import { createEvent, deleteEvent, rescheduleEvent, updateEvent } from "./services/calendar-service";
 
 async function userTimeZone(): Promise<string> {
   const user = await getCurrentUser();
@@ -25,19 +25,20 @@ function normalize(formData: FormData) {
 
 export async function createEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const timeZone = await userTimeZone();
-  return runAuthed(eventFormSchema, normalize(formData), ({ client, user }, values) =>
-    createEvent(client, user.id, values, timeZone),
+  return runAuthed(eventFormSchema(timeZone), normalize(formData), ({ client, user }, values) =>
+    createEvent(client, user.id, values),
   );
 }
 
 export async function updateEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const preferenceTimeZone = await userTimeZone();
-  return runAuthed(eventUpdateSchema, normalize(formData), ({ client }, values) =>
-    updateEvent(client, values.id, values, values.timeZone ?? preferenceTimeZone, {
-      startsAt: values.originalStartsAt,
-      endsAt: values.originalEndsAt,
-    }),
+  return runAuthed(eventUpdateSchema(preferenceTimeZone), normalize(formData), ({ client }, values) =>
+    updateEvent(client, values.id, values),
   );
+}
+
+export async function rescheduleEventAction(input: unknown): Promise<FormState> {
+  return runAuthed(eventRescheduleSchema, input, ({ client }, values) => rescheduleEvent(client, values));
 }
 
 export async function deleteEventAction(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -5,6 +5,9 @@ import { isIsoDate, type DateRange } from "@/lib/utils/dates";
 
 export type CalendarView = "day" | "week" | "month";
 
+/** Day names formatted on the server, so client grids never hydrate with text from a different ICU build. */
+export type DayLabels = Record<string, { weekday: string; full: string }>;
+
 // Calendar math runs on UTC-anchored dates so it never depends on the server's local timezone.
 const toUtc = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);

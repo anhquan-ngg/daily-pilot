@@ -4,6 +4,7 @@ export type ErrorCode =
   | "not_found"
   | "invalid"
   | "conflict"
+  | "stale"
   | "in_use"
   | "archived"
   | "refund_exceeds"
@@ -44,6 +45,8 @@ export function mapDbError(error: NonNullable<DbError>): ErrorCode {
       return "in_use";
     case "23505":
       return "conflict";
+    case "40001":
+      return "stale";
     case "23514":
     case "22023":
     case "23502":

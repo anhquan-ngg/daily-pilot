@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, TimeEntryRow } from "@/types/database";
 import type { ManualEntryValues, TimerStartValues } from "../schemas/time-entry";
-import { localDateTimeToIso } from "@/modules/calendar/services/calendar-service";
+import { localDateTimeToIso } from "@/modules/calendar/utils/date-time";
 import type { DateRange } from "@/lib/utils/dates";
 import { rangeBounds } from "@/lib/utils/dates";
 

@@ -8,6 +8,7 @@ describe("mapDbError", () => {
     [{ code: "P0002" }, "not_found"],
     [{ code: "23503" }, "in_use"],
     [{ code: "23505" }, "conflict"],
+    [{ code: "40001" }, "stale"],
     [{ code: "23514", message: "Wallet is archived" }, "archived"],
     [{ code: "23514", message: "Refund exceeds the original expense" }, "refund_exceeds"],
     [{ code: "23514", message: "Cross-currency transfers are not supported" }, "cross_currency"],

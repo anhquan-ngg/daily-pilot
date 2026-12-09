@@ -1,6 +1,6 @@
 # Continuity
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Current objective
 
@@ -43,6 +43,21 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Added expense refund recording (`refund_of_id`) from `TransactionList` and refund badge indicators.
 - Added custom category management (`CategoryManager` on `/transactions` and `/settings`) supporting create/edit/archive/restore while keeping the 12 seeded default categories protected.
 - Exposed Pomodoro durations (`focus_minutes`, `short_break_minutes`, `long_break_minutes`) in Settings and Time Tracking, and wired `NotificationMenu` to live overdue tasks, due-today tasks, today's events, and running timer status.
+
+## Calendar drag and drop (2026-12-09)
+
+- Day and week views are now a 24-hour time grid with an all-day row. Dragging an event moves it to another day or time, snapping to 15 minutes. Dragging the bottom edge changes the end time (minimum 15 minutes). In month view, dragging an event to another day keeps its time and length. Timed events stay timed and all-day events stay all-day. Escape cancels a drag. On touch screens, press and hold for 300 ms, then drag. Mouse and pen drags start after 4 px of movement.
+- Clicking an event opens one shared edit dialog, which also has Delete. The existing edit form is still the keyboard and screen-reader way to change times.
+- `rescheduleEventAction` → `rescheduleEvent` updates only the schedule columns, and only if `updated_at` still matches the version on screen. If it doesn't match, the action returns the new `stale` error code (`40001`) and the page refreshes. The UI updates immediately (`useOptimistic`) and snaps back with a toast if saving fails.
+- Day names are formatted on the server and passed to the grids, and event times use `formatClock` instead of Intl. Node's ICU (77) and Chrome format `vi-VN` short weekdays differently ("Th 2" / "Thứ 2"), which caused hydration errors.
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (173 tests), `pnpm build`, and the full Playwright suite (18 passed, 2 skipped on purpose; this includes the new `tests/e2e/calendar.spec.ts` with mouse dragging on desktop and long-press touch dragging on mobile) against a production build and the local Supabase stack. Checked week, month and mobile layouts in screenshots.
+- Limitations: no dragging in month view on phones (event chips are hidden below `sm`). Drags cannot turn timed events into all-day events or the reverse. Resizing works only on the end edge, within the day the drag started on. There is no undo toast. The week grid is cramped at 390 px, so the day view is the better choice on phones.
+
+## PR #11 follow-up (2026-12-09)
+
+- Calendar review fixes: closing the editor restores focus to the event (or the grid if it disappeared); old async completions cannot close a newly opened editor; pending moves cannot open an editor with optimistic times; adjacent short events use separate columns when their rendered boxes would overlap; timed form validation checks resolved instants so events across the repeated DST hour can still be edited.
+- Added `pnpm db:start:lean` for normal local development and authenticated E2E. In one idle Docker Desktop measurement, the four required containers used about 190 MiB versus 1.97 GiB for the full stack. `pnpm db:start` still starts the full stack. See [local setup](./docs/development/LOCAL_SETUP.md).
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (178 passed), `pnpm build`, and Playwright on the production build against isolated lean Supabase (21 passed, 5 intentionally skipped by device). E2E uses local password sign-in, not interactive Google OAuth.
 
 ## In progress / pending
 
