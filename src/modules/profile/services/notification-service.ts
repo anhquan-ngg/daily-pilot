@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { listEvents } from "@/modules/calendar/services/calendar-service";
+import { listDebts } from "@/modules/debt/services/debt-service";
 import { getRunningEntry } from "@/modules/time-tracking/services/time-service";
 import type { Database } from "@/types/database";
 
 export type AppNotification = {
   id: string;
-  kind: "overdue_tasks" | "due_today_tasks" | "today_events" | "running_timer";
+  kind: "overdue_tasks" | "due_today_tasks" | "today_events" | "running_timer" | "debt_due_soon" | "debt_overdue";
   count: number;
   href: string;
 };
@@ -15,6 +16,8 @@ export function buildNotifications(stats: {
   dueTodayTasks: number;
   todayEvents: number;
   hasRunningTimer: boolean;
+  debtsDueSoon?: number;
+  debtsOverdue?: number;
 }): AppNotification[] {
   const items: AppNotification[] = [];
   if (stats.overdueTasks > 0) {
@@ -49,6 +52,12 @@ export function buildNotifications(stats: {
       href: "/time",
     });
   }
+  if (stats.debtsOverdue) {
+    items.push({ id: "debt_overdue", kind: "debt_overdue", count: stats.debtsOverdue, href: "/debts" });
+  }
+  if (stats.debtsDueSoon) {
+    items.push({ id: "debt_due_soon", kind: "debt_due_soon", count: stats.debtsDueSoon, href: "/debts" });
+  }
   return items;
 }
 
@@ -63,11 +72,16 @@ export async function getNotifications(
   today: string,
   timeZone: string,
 ): Promise<NotificationsResult> {
-  const [taskStats, events, running] = await Promise.allSettled([
+  const [taskStats, events, running, debtResult] = await Promise.allSettled([
     Promise.resolve(client.rpc("task_stats", { p_today: today })),
     listEvents(client, { from: today, to: today }, timeZone),
     getRunningEntry(client),
+    listDebts(client),
   ]);
+  const soon = new Date(`${today}T00:00:00Z`);
+  soon.setUTCDate(soon.getUTCDate() + 3);
+  const through = soon.toISOString().slice(0, 10);
+  const debts = debtResult.status === "fulfilled" ? debtResult.value.filter((d) => !d.archived_at) : [];
   const tasksOk = taskStats.status === "fulfilled" && !taskStats.value.error;
   const row = tasksOk ? taskStats.value.data?.[0] : undefined;
   const items = buildNotifications({
@@ -75,6 +89,13 @@ export async function getNotifications(
     dueTodayTasks: Number(row?.due_today ?? 0),
     todayEvents: events.status === "fulfilled" ? events.value.length : 0,
     hasRunningTimer: running.status === "fulfilled" && Boolean(running.value),
+    debtsDueSoon: debts.filter((d) => Number(d.next_due_amount) > 0 && d.next_due_date && d.next_due_date <= through)
+      .length,
+    debtsOverdue: debts.filter((d) => Number(d.overdue_amount) > 0).length,
   });
-  return { items, hasError: !tasksOk || events.status === "rejected" || running.status === "rejected" };
+  return {
+    items,
+    hasError:
+      !tasksOk || events.status === "rejected" || running.status === "rejected" || debtResult.status === "rejected",
+  };
 }

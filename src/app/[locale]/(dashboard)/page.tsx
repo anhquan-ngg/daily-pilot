@@ -1,4 +1,13 @@
-import { ArrowDownLeft, ArrowUpRight, Banknote, CalendarDays, Clock, ListChecks, TrendingUp, Wallet } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  CalendarDays,
+  Clock,
+  ListChecks,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/money";
@@ -15,6 +24,7 @@ import { getFinanceOverview, getTaskStats, getTimeBreakdown } from "@/modules/an
 import { EventRow } from "@/modules/calendar/components/event-chip";
 import { listEvents } from "@/modules/calendar/services/calendar-service";
 import { groupEventsByDay } from "@/modules/calendar/utils/grid";
+import { listDebts } from "@/modules/debt/services/debt-service";
 import { listTasks } from "@/modules/task/services/task-service";
 import { TaskList } from "@/modules/task/components/task-list";
 import { TransactionList } from "@/modules/transaction/components/transaction-list";
@@ -36,23 +46,37 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
     preferences.week_starts_on as 0 | 1 | 2 | 3 | 4 | 5 | 6,
   );
 
-  const [overview, timeBreakdown, taskStats, todayTasks, recent, events] = await Promise.all([
+  const [overview, timeBreakdown, taskStats, todayTasks, events] = await Promise.all([
     getFinanceOverview(client, range),
     getTimeBreakdown(client, range, tz),
     getTaskStats(client, today),
     listTasks(client, { view: "today" }, today),
-    listTransactions(client, { page: 1 }),
     listEvents(client, { from: today, to: today }, tz),
   ]);
+  const [recent, debts] = await Promise.all([listTransactions(client, { page: 1 }), listDebts(client)]);
+  const due = debts
+    .filter((debt) => !debt.archived_at && (Number(debt.next_due_amount) > 0 || Number(debt.overdue_amount) > 0))
+    .sort(
+      (a, b) =>
+        Number(b.overdue_amount) - Number(a.overdue_amount) ||
+        (a.next_due_date ?? "9999").localeCompare(b.next_due_date ?? "9999"),
+    )
+    .slice(0, 3);
+  const debtT = await getTranslations("debts");
   const todayEvents = groupEventsByDay(events, { from: today, to: today }, tz).get(today) ?? [];
 
   return (
     <>
       <PageHeader title={t("title")} actions={<RangeFilter preset={preset} range={range} />} />
 
-      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label={t("assets")} value={<Money amount={overview.assets} currency={preferences.currency} />} />
         <StatCard
-          label={t("totalBalance")}
+          label={t("liabilities")}
+          value={<Money amount={overview.liabilities} currency={preferences.currency} />}
+        />
+        <StatCard
+          label={t("netWorth")}
           icon={<Wallet aria-hidden className="size-4" />}
           value={<Money amount={overview.totalBalance} currency={preferences.currency} />}
         />
@@ -82,6 +106,31 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
       </section>
 
       <FinancePanels overview={overview} currency={preferences.currency} />
+      {due.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{debtT("upcoming")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {due.map((debt) => (
+                <li key={debt.wallet_id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                  <Link href={`/debts/${debt.wallet_id}`} className="text-primary hover:underline">
+                    {debt.name}
+                  </Link>
+                  <span>
+                    {Number(debt.overdue_amount) > 0
+                      ? debtT("overdue")
+                      : debtT("nextDue", { date: debt.next_due_date ?? today })}
+                    {" · "}
+                    <Money amount={Number(debt.overdue_amount) || Number(debt.next_due_amount)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard

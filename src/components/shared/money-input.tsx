@@ -49,11 +49,13 @@ export function MoneyInput({
   required = true,
   defaultValue,
   allowNegative = false,
+  onValueChange,
 }: {
   name: string;
   required?: boolean;
   defaultValue?: number | string;
   allowNegative?: boolean;
+  onValueChange?: (value: string) => void;
 }) {
   return (
     <Input
@@ -65,7 +67,10 @@ export function MoneyInput({
       required={required}
       className="tabular-nums"
       defaultValue={defaultValue == null ? undefined : formatAmount(String(defaultValue), allowNegative)}
-      onChange={(event) => formatEdit(event, allowNegative)}
+      onChange={(event) => {
+        formatEdit(event, allowNegative);
+        onValueChange?.(event.currentTarget.value);
+      }}
       pattern={allowNegative ? "-?[0-9][0-9.,\\s]*" : "[0-9][0-9.,\\s]*"}
     />
   );

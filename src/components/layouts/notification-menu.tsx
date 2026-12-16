@@ -19,6 +19,8 @@ const ICONS: Record<AppNotification["kind"], typeof Bell> = {
   due_today_tasks: CheckSquare,
   today_events: CalendarDays,
   running_timer: Timer,
+  debt_due_soon: CalendarDays,
+  debt_overdue: AlertCircle,
 };
 
 export function NotificationMenu({ notifications }: { notifications: NotificationsResult }) {

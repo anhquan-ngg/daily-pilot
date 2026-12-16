@@ -17,3 +17,9 @@
 7. Verify: sign in with an allowlisted account; sign in with another account and confirm it is rejected.
 
 The `anon`/publishable key is public by design (RLS protects data). Never put a service-role key in Vercel environment variables for this app.
+
+## Finance catch-up
+
+The finance scheduling migration registers `dailypilot-finance-catch-up` at minute five each hour when `pg_cron` is available. Confirm the job is active in Supabase Cron after applying the migration. The job is database-only and needs no application credentials. Each run processes up to 20 owners in UUID order, resumes from a cursor, and skips owners with an active finance write until the next sweep. The interactive finance pages can catch up the signed-in owner even if Cron is unavailable.
+
+In the SQL editor (admin only), inspect `finance_private.finance_job_runs` for the latest completion time, failed and deferred counts, and SQLSTATEs. No financial amounts or owner identifiers are logged there; records expire after 30 days. Check `cron.job_run_details` when no recent run completed. A paused project is not guaranteed to run the job; do not use it as a keep-alive. PGlite tests the worker but cannot verify the hosted Cron extension or simultaneous connections.

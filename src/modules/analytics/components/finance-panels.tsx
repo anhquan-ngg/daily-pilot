@@ -15,12 +15,31 @@ export async function FinancePanels({ overview, currency }: { overview: Overview
       : (c.name ?? t("transactions.uncategorized"));
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      {!overview.financeFresh ? (
+        <p role="status" className="text-sm text-muted-foreground lg:col-span-2">
+          {t("interest.refreshFailed")}
+        </p>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>{t("dashboard.cashFlow")}</CardTitle>
         </CardHeader>
         <CardContent>
           <CashFlowChart data={overview.dailyCashFlow} />
+          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 border-t pt-3 text-sm">
+            <dt>{t("transactions.categories.interest_income")}</dt>
+            <dd>
+              <Money amount={overview.interestIncome} currency="VND" />
+            </dd>
+            <dt>{t("transactions.categories.interest_expense")}</dt>
+            <dd>
+              <Money amount={overview.interestExpense} currency="VND" />
+            </dd>
+            <dt>{t("transactions.debtPayment")}</dt>
+            <dd>
+              <Money amount={overview.debtPayments} currency="VND" />
+            </dd>
+          </dl>
         </CardContent>
       </Card>
       <Card>

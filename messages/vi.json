@@ -62,11 +62,14 @@
     "language": "Ngôn ngữ",
     "notificationItems": {
       "due_today_tasks": "{count} công việc đến hạn hôm nay",
+      "debt_due_soon": "{count} khoản nợ sắp đến hạn",
+      "debt_overdue": "{count} khoản nợ quá hạn",
       "overdue_tasks": "{count} công việc quá hạn",
       "running_timer": "Bộ đếm giờ đang chạy",
       "today_events": "{count} sự kiện hôm nay"
     },
-    "notificationsError": "Không thể tải một số thông báo. Vui lòng thử lại sau."
+    "notificationsError": "Không thể tải một số thông báo. Vui lòng thử lại sau.",
+    "debts": "Khoản nợ"
   },
   "theme": {
     "light": "Sáng",
@@ -91,6 +94,9 @@
   "dashboard": {
     "title": "Tổng quan",
     "totalBalance": "Tổng số dư",
+    "netWorth": "Tài sản ròng",
+    "assets": "Tài sản",
+    "liabilities": "Nợ phải trả",
     "spendableBalance": "Số dư chi tiêu",
     "income": "Thu nhập",
     "expense": "Chi tiêu",
@@ -129,7 +135,8 @@
       "e_wallet": "Ví điện tử",
       "savings": "Tài khoản tiết kiệm",
       "credit_card": "Thẻ tín dụng",
-      "other": "Khác"
+      "other": "Khác",
+      "pay_later": "Mua trước trả sau"
     }
   },
   "transactions": {
@@ -171,13 +178,17 @@
       "other_expense": "Chi tiêu khác",
       "salary": "Lương",
       "bonus": "Thưởng",
-      "other_income": "Thu nhập khác"
+      "other_income": "Thu nhập khác",
+      "interest_income": "Lãi nhận được",
+      "interest_expense": "Chi phí lãi"
     },
     "edit": "Sửa giao dịch",
     "editTransfer": "Sửa chuyển khoản",
     "refund": "Hoàn tiền",
     "refundBadge": "Hoàn tiền",
-    "refundTitle": "Ghi nhận hoàn tiền"
+    "refundTitle": "Ghi nhận hoàn tiền",
+    "debtPayment": "Trả nợ",
+    "interestReversal": "Đảo bút toán lãi"
   },
   "tasks": {
     "title": "Công việc",
@@ -280,9 +291,9 @@
     "timeByActivity": "Thời gian theo hoạt động",
     "definitionsTitle": "Cách tính các chỉ số",
     "definitionIncome": "Thu nhập: tiền nhận được, không gồm chuyển tiền giữa các ví và hoàn tiền.",
-    "definitionExpense": "Chi tiêu: tiền đã chi trừ đi hoàn tiền. Chuyển tiền giữa các ví của bạn không bao giờ được tính.",
-    "definitionNet": "Dòng tiền ròng: thu nhập trừ chi tiêu trong kỳ đã chọn.",
-    "definitionBalance": "Tổng số dư: số dư ban đầu cộng mọi giao dịch đã ghi nhận trong các ví đang hoạt động."
+    "definitionExpense": "Chi tiêu: khoản mua và lãi đã ghi, trừ hoàn tiền. Chuyển ví và trả nợ không tính vào chi tiêu.",
+    "definitionNet": "Dòng tiền ròng: thu nhập đã ghi trừ chi tiêu trong kỳ. Khoản mua bằng tín dụng được tính lúc ghi khoản mua, không phải lúc trả nợ.",
+    "definitionBalance": "Tài sản ròng: tài sản trừ nợ phải trả, dựa trên số dư đã ghi nhận của các ví đang hoạt động."
   },
   "quickAdd": {
     "title": "Thêm nhanh",
@@ -336,7 +347,19 @@
     "pageTitle": "Đã xảy ra lỗi",
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundBody": "Trang bạn tìm không tồn tại.",
-    "backHome": "Về trang tổng quan"
+    "backHome": "Về trang tổng quan",
+    "period_closed": "Lãi đã được ghi cho ngày này. Không thể thay đổi kỳ lãi đã chốt.",
+    "system_row": "Khoản lãi được tạo tự động và không thể chỉnh sửa.",
+    "interest_locked": "Loại ví, số dư ban đầu và trạng thái lưu trữ bị khóa sau khi thiết lập lãi.",
+    "allocation_mismatch": "Gốc và lãi phải cộng đúng bằng tổng tiền trả nợ.",
+    "principal_exceeds": "Tiền gốc vượt số nợ gốc còn lại.",
+    "overpayment": "Số tiền trả vượt tổng dư nợ còn lại.",
+    "interest_exceeds": "Tiền lãi vượt số lãi đã ghi chưa trả.",
+    "insufficient_funds": "Ví nguồn không đủ số dư.",
+    "invalid_debt_source": "Chọn ví VND đang hoạt động, không phải ví tiết kiệm hoặc ví ghi nợ.",
+    "debt_outstanding": "Tất toán dư nợ và xử lý lãi tích lũy trước khi lưu trữ.",
+    "debt_date": "Giao dịch mua và trả nợ phải dùng ngày hôm nay.",
+    "debt_operation": "Hãy ghi giao dịch mua, hoàn tiền hoặc trả nợ cho tài khoản này."
   },
   "validation": {
     "required": "Trường này là bắt buộc.",
@@ -346,7 +369,10 @@
     "end_before_start": "Thời điểm kết thúc phải sau thời điểm bắt đầu.",
     "same_wallet": "Hãy chọn ví khác.",
     "invalid_timezone": "Múi giờ không hợp lệ.",
-    "generic": "Giá trị không hợp lệ."
+    "generic": "Giá trị không hợp lệ.",
+    "invalid_rate": "Nhập lãi suất từ 0 đến 100, tối đa 6 chữ số thập phân.",
+    "grace_requires_monthly": "Miễn lãi theo sao kê chỉ áp dụng khi ghi lãi hằng tháng.",
+    "allocation_mismatch": "Gốc và lãi phải cộng đúng bằng tổng tiền trả nợ."
   },
   "categories": {
     "archiveBody": "Danh mục đã lưu trữ vẫn giữ lịch sử nhưng không thể chọn cho giao dịch mới.",
@@ -358,5 +384,114 @@
     "showArchived": "Hiện đã lưu trữ",
     "subtitle": "Quản lý danh mục thu nhập và chi tiêu tùy chỉnh.",
     "title": "Danh mục"
+  },
+  "interest": {
+    "title": "Lãi suất",
+    "setup": "Thiết lập lãi",
+    "settings": "Cài đặt lãi",
+    "history": "Lịch sử lãi",
+    "historyEmpty": "Chưa có khoản lãi nào được ghi.",
+    "notConfigured": "Chưa thiết lập lãi.",
+    "off": "Lãi đang tắt",
+    "current": "Điều khoản hiện tại",
+    "saved": "Đã lưu cài đặt lãi",
+    "rate": "Lãi suất (%)",
+    "rateHint": "Số phần trăm nguyên hoặc thập phân, tối đa 6 chữ số thập phân.",
+    "ratePeriod": "Kỳ lãi suất",
+    "effectiveFrom": "Có hiệu lực từ",
+    "effectiveFromHint": "Thay đổi áp dụng từ ngày này và phải bắt đầu sau điều khoản trước đó. Chuyển sang ghi lãi hàng tháng hoặc đổi cách tính số dư cần chọn ngày 1 của tháng.",
+    "enabled": "Nhận lãi",
+    "balanceMethod": "Số dư tính lãi",
+    "postingFrequency": "Ghi lãi",
+    "periods": {
+      "monthly": "Mỗi tháng",
+      "annual": "Mỗi năm"
+    },
+    "methods": {
+      "daily_balance": "Số dư cuối ngày",
+      "period_end_balance": "Số dư cuối kỳ"
+    },
+    "frequencies": {
+      "daily": "Hàng ngày",
+      "monthly": "Hàng tháng"
+    },
+    "ratePerPeriod": "{rate}% {period}",
+    "preview": "Đã tích lũy, chưa ghi",
+    "refreshFailed": "Không thể cập nhật lãi. Số dư và báo cáo có thể chưa bao gồm khoản lãi mới nhất.",
+    "previewPending": "Hiển thị khi tháng kết thúc",
+    "previewNone": "Chưa có gì để ghi",
+    "periodLabel": "{from} đến {to}",
+    "postedOn": "Ghi ngày {date}",
+    "reversed": "Đã hoàn tác",
+    "reversal": "Hoàn tác"
+  },
+  "debts": {
+    "title": "Khoản nợ",
+    "new": "Thêm khoản nợ",
+    "empty": "Chưa có thẻ tín dụng hoặc ví trả sau.",
+    "name": "Tên",
+    "type": "Loại tài khoản",
+    "openingDebt": "Dư nợ đầu kỳ",
+    "openedOn": "Ngày mở",
+    "creditor": "Bên cho vay",
+    "creditLimit": "Hạn mức tín dụng (tham khảo)",
+    "statementDay": "Ngày chốt sao kê",
+    "dueDay": "Ngày đến hạn thanh toán",
+    "grace": "Miễn lãi kỳ này nếu thanh toán đủ sao kê đúng hạn",
+    "method": "Cách tính lãi",
+    "methods": {
+      "simple": "Lãi đơn",
+      "compound": "Lãi kép"
+    },
+    "frequency": "Tần suất ghi lãi",
+    "outstanding": "Tổng dư nợ",
+    "principal": "Nợ gốc",
+    "chargedInterest": "Lãi đã ghi chưa trả",
+    "accruedInterest": "Lãi tích lũy chưa ghi",
+    "overdue": "Quá hạn",
+    "details": "Chi tiết tài khoản",
+    "edit": "Sửa bên cho vay hoặc hạn mức",
+    "nextDue": "Đến hạn {date}",
+    "status": {
+      "active": "Đang hoạt động",
+      "paid_off": "Đã tất toán",
+      "closed": "Đã lưu trữ"
+    },
+    "statements": "Sao kê",
+    "noStatements": "Chưa có sao kê.",
+    "statementStatus": {
+      "unpaid": "Chưa thanh toán",
+      "partially_paid": "Đã trả một phần",
+      "paid": "Đã thanh toán",
+      "paid_late": "Đã trả trễ hạn",
+      "overdue": "Quá hạn"
+    },
+    "chargeStatus": {
+      "charged": "Đã ghi lãi",
+      "zero": "Không có lãi",
+      "waived": "Đã miễn lãi"
+    },
+    "termsHistory": "Lịch sử điều khoản lãi",
+    "repay": "Ghi nhận trả nợ",
+    "purchase": "Ghi khoản mua",
+    "repayments": "Lịch sử trả nợ",
+    "noRepayments": "Chưa có lần trả nợ nào.",
+    "noSources": "Tạo hoặc khôi phục một ví VND đủ điều kiện để trả nợ.",
+    "source": "Ví nguồn",
+    "available": "Khả dụng:",
+    "repaymentAmount": "Tổng tiền trả nợ",
+    "repaymentDate": "Ngày trả nợ: {date}",
+    "confirmRepayment": "Xác nhận trả nợ",
+    "remainingPrincipal": "Nợ gốc còn lại",
+    "remainingInterest": "Lãi còn lại",
+    "splitMismatch": "Tiền gốc và tiền lãi phải cộng đúng bằng tổng tiền trả nợ.",
+    "splitExceeds": "Số tiền phân bổ vượt phần dư nợ tương ứng.",
+    "sourceInsufficient": "Ví nguồn không đủ số dư.",
+    "note": "Ghi chú",
+    "reverse": "Đảo giao dịch trả nợ",
+    "reverseBody": "Ghi một bút toán ngược vào ngày hôm nay. Giao dịch gốc vẫn được giữ trong lịch sử.",
+    "refreshFailed": "Không thể cập nhật lãi. Tải lại trang trước khi trả nợ.",
+    "upcoming": "Khoản nợ sắp đến hạn",
+    "noUpcoming": "Không có khoản nợ sắp đến hạn."
   }
 }

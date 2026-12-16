@@ -55,7 +55,7 @@ describe("preferencesSchema pomodoro bounds", () => {
 });
 
 describe("getNotifications", () => {
-  function fakeClient(opts: { rpc: unknown; timed?: unknown; running?: unknown }) {
+  function fakeClient(opts: { rpc: unknown; timed?: unknown; running?: unknown; debts?: unknown }) {
     const empty = { data: [], error: null };
     const chain = (): Record<string, unknown> => {
       const q: Record<string, unknown> = {};
@@ -65,7 +65,7 @@ describe("getNotifications", () => {
       return q;
     };
     return {
-      rpc: vi.fn(() => Promise.resolve(opts.rpc)),
+      rpc: vi.fn((name: string) => Promise.resolve(name === "debt_overview" ? (opts.debts ?? empty) : opts.rpc)),
       from: vi.fn(() => chain()),
     } as unknown as SupabaseClient<Database>;
   }
@@ -84,6 +84,27 @@ describe("getNotifications", () => {
     const result = await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh");
     expect(result.hasError).toBe(true);
     expect(result.items.map((i) => i.kind)).toEqual(["overdue_tasks"]);
+  });
+
+  it("reports overdue and due-soon debt while ignoring archived or later accounts", async () => {
+    const client = fakeClient({
+      rpc: { data: [], error: null },
+      debts: {
+        error: null,
+        data: [
+          { archived_at: null, overdue_amount: 100, next_due_amount: 0 },
+          { archived_at: null, overdue_amount: 0, next_due_amount: 100, next_due_date: "2026-03-04" },
+          { archived_at: null, overdue_amount: 0, next_due_amount: 100, next_due_date: "2026-03-05" },
+          { archived_at: "archived", overdue_amount: 100 },
+        ],
+      },
+    });
+    const result = await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh");
+    expect(result.items.map(({ kind, count }) => [kind, count])).toEqual([
+      ["debt_overdue", 1],
+      ["debt_due_soon", 1],
+    ]);
+    expect(result.hasError).toBe(false);
   });
 
   it("returns no error when everything loads", async () => {
