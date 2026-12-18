@@ -107,6 +107,17 @@ describe("getNotifications", () => {
     expect(result.hasError).toBe(false);
   });
 
+  it("does not report 'nothing to pay' while a debt's statements are still pending", async () => {
+    const client = fakeClient({
+      rpc: { data: [], error: null },
+      debts: {
+        error: null,
+        data: [{ archived_at: null, overdue_amount: 0, next_due_amount: 0, catch_up_pending: true }],
+      },
+    });
+    expect(await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh")).toEqual({ items: [], hasError: true });
+  });
+
   it("returns no error when everything loads", async () => {
     const client = fakeClient({ rpc: { data: [{ overdue: 0, due_today: 0 }], error: null } });
     expect(await getNotifications(client, "2026-03-01", "Asia/Ho_Chi_Minh")).toEqual({ items: [], hasError: false });

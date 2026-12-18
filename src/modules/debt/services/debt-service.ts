@@ -58,10 +58,11 @@ export function reverseRepayment(client: Client, id: string) {
   return client.rpc("reverse_debt_repayment", { p_id: id });
 }
 
-export async function catchUpDebts(client: Client) {
+/** `true` only when the call succeeded and no statement or interest period is still waiting to be posted. */
+export async function catchUpDebts(client: Client): Promise<boolean> {
   try {
-    const { error } = await client.rpc("catch_up_debts");
-    return !error;
+    const { data, error } = await client.rpc("catch_up_debts");
+    return !error && data[0]?.pending === false;
   } catch {
     return false;
   }
@@ -85,15 +86,19 @@ export async function listRepaymentSources(client: Client) {
   return data.map((row) => ({ ...row, balance: Number(row.balance) }));
 }
 
-export async function getDebtHistory(client: Client, walletId: string) {
+export const REPAYMENT_PAGE_SIZE = 20;
+
+export async function getDebtHistory(client: Client, walletId: string, repaymentPage = 1) {
+  const from = (Math.max(1, repaymentPage) - 1) * REPAYMENT_PAGE_SIZE;
   const [statements, repayments, charges, terms] = await Promise.all([
     client.rpc("debt_statements", { p_wallet_id: walletId }),
     client
       .from("debt_repayments")
-      .select("*")
+      .select("*", { count: "exact" })
       .eq("debt_wallet_id", walletId)
       .order("created_at", { ascending: false })
-      .limit(100),
+      .order("id", { ascending: false })
+      .range(from, from + REPAYMENT_PAGE_SIZE - 1),
     client
       .from("debt_interest_charges")
       .select("*")
@@ -111,5 +116,30 @@ export async function getDebtHistory(client: Client, walletId: string) {
   if (repayments.error) throw repayments.error;
   if (charges.error) throw charges.error;
   if (terms.error) throw terms.error;
-  return { statements: statements.data, repayments: repayments.data, charges: charges.data, terms: terms.data };
+
+  // A reversal can sit on another page than its original, so look it up by the original IDs.
+  const ids = repayments.data.filter((row) => row.kind === "repayment").map((row) => row.id);
+  const reversedIds = new Set<string>();
+  if (ids.length > 0) {
+    const reversals = await client
+      .from("debt_repayments")
+      .select("reversal_of_id")
+      .eq("debt_wallet_id", walletId)
+      .in("reversal_of_id", ids);
+    if (reversals.error) throw reversals.error;
+    for (const row of reversals.data) if (row.reversal_of_id) reversedIds.add(row.reversal_of_id);
+  }
+
+  const total = repayments.count ?? repayments.data.length;
+  return {
+    statements: statements.data,
+    repayments: repayments.data,
+    reversedIds,
+    repaymentPage: {
+      page: Math.max(1, repaymentPage),
+      pageCount: Math.max(1, Math.ceil(total / REPAYMENT_PAGE_SIZE)),
+    },
+    charges: charges.data,
+    terms: terms.data,
+  };
 }

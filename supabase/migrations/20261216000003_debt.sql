@@ -63,8 +63,8 @@ create table public.debt_statements (
   cycle_start date not null,
   statement_date date not null,
   due_date date not null,
-  statement_balance bigint not null check (statement_balance between 0 and 9007199254740991),
-  outstanding_interest bigint not null check (outstanding_interest between 0 and 9007199254740991),
+  statement_balance bigint not null check (statement_balance >= 0),
+  outstanding_interest bigint not null check (outstanding_interest >= 0),
   created_at timestamptz not null default now(),
   check (cycle_start <= statement_date and statement_date < due_date),
   unique (id, user_id), unique (wallet_id, statement_date),
@@ -154,15 +154,34 @@ create policy debt_statements_read on public.debt_statements for select to authe
 create policy debt_interest_charges_read on public.debt_interest_charges for select to authenticated using (user_id = (select auth.uid()));
 create policy debt_repayments_read on public.debt_repayments for select to authenticated using (user_id = (select auth.uid()));
 
--- Interest-expense category for debt charges (existing and new profiles).
-insert into public.categories(user_id, kind, name, system_key)
-select id, 'expense', 'Interest expense', 'interest_expense' from public.profiles on conflict do nothing;
+-- Interest-expense category for debt charges (existing and new profiles). An existing user category with the
+-- same name is left untouched; the system category then takes a different name.
+create function finance_private.ensure_interest_expense_category(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_name text := 'Interest expense';
+begin
+  if exists (select 1 from public.categories c where c.user_id = p_user and c.system_key = 'interest_expense') then
+    return;
+  end if;
+  if exists (select 1 from public.categories c where c.user_id = p_user and c.kind = 'expense'
+      and c.archived_at is null and lower(btrim(c.name)) = lower(v_name)) then
+    v_name := 'Interest expense (system)';
+  end if;
+  if exists (select 1 from public.categories c where c.user_id = p_user and c.kind = 'expense'
+      and c.archived_at is null and lower(btrim(c.name)) = lower(v_name)) then
+    v_name := 'Interest expense (' || pg_catalog.substr(p_user::text, 1, 8) || ')';
+  end if;
+  insert into public.categories(user_id, kind, name, system_key) values (p_user, 'expense', v_name, 'interest_expense');
+end;
+$$;
+
+select finance_private.ensure_interest_expense_category(p.id) from public.profiles p;
 
 create function finance_private.seed_interest_expense_category() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.categories(user_id, kind, name, system_key)
-  values (new.id, 'expense', 'Interest expense', 'interest_expense') on conflict do nothing;
+  perform finance_private.ensure_interest_expense_category(new.id);
   return new;
 end;
 $$;
@@ -199,6 +218,7 @@ declare
   v_old boolean := false;
   v_new boolean := false;
   v_original public.transactions;
+  v_liability numeric;
 begin
   if tg_op <> 'INSERT' then
     v_old := old.debt_repayment_id is not null or old.debt_charge_id is not null
@@ -227,12 +247,22 @@ begin
   if v_old then
     raise exception 'Debt wallet transactions cannot be changed' using errcode = '23514';
   end if;
-  if v_new and new.debt_charge_id is null and new.debt_repayment_id is null then
-    if not (new.type = 'expense' or (new.type = 'income' and new.refund_of_id is not null)) then
-      raise exception 'Debt wallets accept only purchases, refunds and repayments' using errcode = '23514';
-    end if;
-    if new.occurred_on <> finance_private.today(new.user_id) then
-      raise exception 'Debt wallet transactions must be dated today' using errcode = '23514';
+  if v_new and new.debt_charge_id is null then
+    if new.debt_repayment_id is null then
+      if not (new.type = 'expense' or (new.type = 'income' and new.refund_of_id is not null)) then
+        raise exception 'Debt wallets accept only purchases, refunds and repayments' using errcode = '23514';
+      end if;
+      if new.occurred_on <> finance_private.today(new.user_id) then
+        raise exception 'Debt wallet transactions must be dated today' using errcode = '23514';
+      end if;
+      if new.type = 'expense' then
+        select -(w.opening_balance + coalesce((select sum(t.signed_amount) from public.transactions t
+          where t.user_id = new.user_id and t.wallet_id = new.wallet_id), 0))::numeric + new.amount into v_liability
+        from public.wallets w where w.user_id = new.user_id and w.id = new.wallet_id;
+        if v_liability > 9007199254740991 then
+          raise exception 'Debt balance limit exceeded' using errcode = '23514';
+        end if;
+      end if;
     end if;
     if new.occurred_on <= finance_private.debt_closed_through(new.user_id, new.wallet_id) then
       raise exception 'Interest period closed' using errcode = '23514';
@@ -493,9 +523,70 @@ begin
 end;
 $$;
 
-create function public.catch_up_debts() returns integer
-language sql security definer set search_path = '' as $$
-  select finance_private.catch_up_debts(public.current_user_id_or_raise());
+-- True while the next catch-up step would still write a statement or an interest charge. It inspects the next
+-- period directly, so reaching the per-call limit of 400 steps exactly is not mistaken for "still pending".
+create function finance_private.debt_catch_up_pending(p_user uuid, p_wallet uuid, p_today date) returns boolean
+language plpgsql stable set search_path = '' as $$
+declare
+  v_acc public.debt_accounts;
+  v_start date;
+  v_freq text;
+  v_s date;
+  v_due date;
+  v_post date;
+  v_last date;
+begin
+  select * into v_acc from public.debt_accounts a where a.user_id = p_user and a.wallet_id = p_wallet;
+  if not found then return false; end if;
+  select c.period_end + 1 into v_start from public.debt_interest_charges c
+  where c.user_id = p_user and c.wallet_id = p_wallet order by c.period_end desc limit 1;
+  if not found then v_start := v_acc.opened_on; end if;
+  select t.posting_frequency into v_freq from public.debt_terms t
+  where t.user_id = p_user and t.wallet_id = p_wallet and t.effective_from <= v_start
+  order by t.effective_from desc limit 1;
+  if v_freq = 'daily' then
+    if v_start + 1 <= p_today then return true; end if;
+  elsif v_freq = 'monthly' then
+    v_s := finance_private.debt_month_date(v_start, v_acc.statement_day);
+    if v_s < p_today then
+      select s.due_date into v_due from public.debt_statements s
+      where s.user_id = p_user and s.wallet_id = p_wallet and s.statement_date = v_s;
+      if not found then
+        v_due := least(finance_private.debt_month_date(v_s + 1, v_acc.due_day),
+                       finance_private.debt_month_date(v_s + 1, v_acc.statement_day));
+      end if;
+      v_post := case when v_acc.grace_if_paid_in_full then v_due + 1 else v_s + 1 end;
+      if v_post <= p_today then return true; end if;
+    end if;
+  end if;
+  select max(s.statement_date) into v_last from public.debt_statements s
+  where s.user_id = p_user and s.wallet_id = p_wallet;
+  return finance_private.debt_month_date(coalesce(v_last + 1, v_acc.opened_on), v_acc.statement_day) < p_today;
+end;
+$$;
+
+create function finance_private.debts_pending(p_user uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (
+    select 1 from public.debt_accounts a join public.wallets w on w.id = a.wallet_id and w.user_id = a.user_id
+    where a.user_id = p_user and w.archived_at is null
+      and finance_private.debt_catch_up_pending(p_user, a.wallet_id, finance_private.today(p_user))
+  );
+$$;
+
+-- `pending` is true when the per-call limit left statements or interest charges unwritten, so callers must not
+-- treat debt figures as current.
+create function public.catch_up_debts() returns table (processed integer, pending boolean)
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := public.current_user_id_or_raise();
+  v_processed integer;
+  v_pending boolean;
+begin
+  v_processed := finance_private.catch_up_debts(v_user);
+  v_pending := finance_private.debts_pending(v_user);
+  return query select v_processed, v_pending;
+end;
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -630,6 +721,9 @@ begin
     raise exception 'Grace period requires monthly interest posting' using errcode = '23514';
   end if;
   perform finance_private.catch_up_debt_wallet(v_user, p_wallet_id, v_today);
+  if finance_private.debt_catch_up_pending(v_user, p_wallet_id, v_today) then
+    raise exception 'Interest catch-up incomplete' using errcode = '40001';
+  end if;
   v_closed := finance_private.debt_closed_through(v_user, p_wallet_id);
   select * into v_latest from public.debt_terms t where t.user_id = v_user and t.wallet_id = p_wallet_id
     order by t.effective_from desc limit 1;
@@ -737,6 +831,9 @@ begin
   end if;
 
   perform finance_private.catch_up_debt_wallet(v_user, p_debt_wallet_id, v_today);
+  if finance_private.debt_catch_up_pending(v_user, p_debt_wallet_id, v_today) then
+    raise exception 'Interest catch-up incomplete' using errcode = '40001';
+  end if;
   select * into v_pos from finance_private.debt_position(v_user, p_debt_wallet_id, v_today);
   if p_interest > greatest(v_pos.charged_interest, 0) then
     raise exception 'Interest exceeds charged interest' using errcode = '23514';
@@ -789,6 +886,9 @@ begin
   end if;
   v_today := finance_private.today(v_user);
   perform finance_private.catch_up_debt_wallet(v_user, v_orig.debt_wallet_id, v_today);
+  if finance_private.debt_catch_up_pending(v_user, v_orig.debt_wallet_id, v_today) then
+    raise exception 'Interest catch-up incomplete' using errcode = '40001';
+  end if;
   insert into public.debt_repayments (user_id, kind, source_wallet_id, debt_wallet_id, amount, principal_amount,
     interest_amount, occurred_on, note, reversal_of_id)
   values (v_user, 'reversal', v_orig.source_wallet_id, v_orig.debt_wallet_id, v_orig.amount, v_orig.principal_amount,
@@ -852,12 +952,14 @@ $$;
 
 -- Current collections uses the newest past-due statement and all subsequent repayments.
 -- The next statement can already include that balance, so present the two figures separately.
+-- `catch_up_pending` marks accounts whose statements or interest are not yet written, so due and overdue
+-- amounts of 0 there mean "not determined yet" rather than "nothing to pay".
 create function public.debt_overview()
 returns table (wallet_id uuid, name text, type text, archived_at timestamptz, creditor text, credit_limit bigint,
   opened_on date, statement_day smallint, due_day smallint, grace_if_paid_in_full boolean, rate numeric,
   rate_period text, compounding text, posting_frequency text, outstanding bigint, principal bigint,
   charged_interest bigint, accrued_interest bigint, closed_through date, next_statement_date date,
-  next_due_date date, next_due_amount bigint, overdue_amount bigint, status text)
+  next_due_date date, next_due_amount bigint, overdue_amount bigint, status text, catch_up_pending boolean)
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_user uuid := public.current_user_id_or_raise();
@@ -872,7 +974,8 @@ begin
       where s.user_id = v_user and s.wallet_id = a.wallet_id) + 1, a.opened_on), a.statement_day),
     nd.due_date, coalesce(nd.remaining, 0), coalesce(od.remaining, 0),
     case when w.archived_at is not null then 'closed'
-      when pos.liability = 0 and pos.charged_interest = 0 and acc.v = 0 then 'paid_off' else 'active' end
+      when pos.liability = 0 and pos.charged_interest = 0 and acc.v = 0 then 'paid_off' else 'active' end,
+    w.archived_at is null and finance_private.debt_catch_up_pending(v_user, a.wallet_id, v_today)
   from public.debt_accounts a
   join public.wallets w on w.id = a.wallet_id and w.user_id = a.user_id
   cross join lateral finance_private.debt_position(v_user, a.wallet_id, v_today) pos
@@ -906,6 +1009,7 @@ revoke all on function public.catch_up_debts(),
   public.update_debt_account(uuid,text,bigint), public.set_debt_terms(uuid,date,numeric,text,text,text),
   public.create_debt_repayment(uuid,uuid,bigint,bigint,bigint,date,text,text), public.reverse_debt_repayment(uuid),
   public.debt_statements(uuid), public.debt_overview(), public.debt_repayment_sources() from public, anon, authenticated, service_role;
+revoke all on function public.wallets_guard_immutable() from public, anon;
 grant execute on function public.catch_up_debts(),
   public.create_debt_account(text,text,bigint,text,bigint,date,integer,integer,boolean,numeric,text,text,text),
   public.update_debt_account(uuid,text,bigint), public.set_debt_terms(uuid,date,numeric,text,text,text),

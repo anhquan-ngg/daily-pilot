@@ -73,6 +73,14 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (236 passed), `pnpm build`, `git diff --check`, and Playwright smoke checks (14 passed, 20 skipped without local auth). Docker Desktop's daemon was unavailable, so local Supabase migration/type generation, multi-connection testing and authenticated E2E were not run. The tests exercise the SQL worker but not hosted Cron registration.
 - Limits: no legacy-card conversion, public repair of closed periods, minimum payment schedule or enforced credit limit. Managed purchases, repayments and repayment reversals use today's local date. Interest wallets cannot be archived while they retain terms.
 
+## PR #13 review follow-up (2026-12-18)
+
+- `catch_up_interest()` and `catch_up_debts()` now return `(processed, pending)`. The services, Overview, wallet and debt pages treat data as fresh only when nothing is pending. Debt repayment, reversal and terms RPCs raise `40001` (`stale`) rather than read a position that is still behind. `debt_overview` has `catch_up_pending`, and the notification menu shows its error state instead of "nothing to report" for such debts.
+- Debt ledger guard: repayments and reversals dated in a closed interest period are rejected; purchases cannot push a debt past 2^53-1; statements no longer have an upper-bound check, so catch-up cannot block a repayment. The system `Interest expense` category no longer collides with a user category of the same name.
+- The finance worker queues failed owners in `finance_job_retries` and retries them first on the next run. `finance_details` assets and liabilities cover VND wallets only.
+- Debt detail repayments are paged (20 per page) with reversal state looked up by original ID; asset interest history loads reversals that fall outside its 500-row window. Existing `pay_later` wallets can be renamed through `WalletForm` without allowing new `pay_later` wallets.
+- Migrations were edited in place because this PR is unmerged and unreleased. Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (247 passed), `pnpm build` and `git diff --check`; local Supabase and E2E were not run.
+
 ## In progress / pending
 
 - Not started: budgets, savings goals, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.

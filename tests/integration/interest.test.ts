@@ -150,4 +150,47 @@ describe("asset interest", () => {
       /permission denied/i,
     );
   });
+
+  it("reports pending periods after a capped catch-up and clears them once done", async () => {
+    const id = await wallet("Capped interest", 10_000_000);
+    await terms(id, await dayOffset(-3), "6", "annual", "daily_balance", "daily");
+    const pending = async () =>
+      (
+        await db.query<{ pending: boolean }>("select finance_private.asset_period_pending($1,$2,$3::date) as pending", [
+          owner,
+          id,
+          today,
+        ])
+      ).rows[0].pending;
+    await db.query("select finance_private.catch_up_asset_wallet($1,$2,$3::date,1)", [owner, id, today]);
+    expect(await pending()).toBe(true);
+    const [result] = await asUser(db, owner, (q) =>
+      q<{ processed: number; pending: boolean }>("select * from public.catch_up_interest()"),
+    );
+    expect(result.pending).toBe(false);
+    expect(await pending()).toBe(false);
+  });
+
+  it("retries an owner whose scheduled run failed before sweeping on", async () => {
+    const id = await wallet("Retried interest", 10_000_000);
+    await terms(id, await dayOffset(-1), "6", "annual", "daily_balance", "daily");
+    await db.exec(`create function public.fail_interest_post_test() returns trigger language plpgsql as $$
+      begin raise exception 'test posting failure'; end $$;
+      create trigger zz_fail_interest_post before insert on public.interest_postings
+      for each row execute function public.fail_interest_post_test();`);
+    try {
+      await db.query("select finance_private.run_finance_catch_up()");
+    } finally {
+      await db.exec(
+        "drop trigger zz_fail_interest_post on public.interest_postings; drop function public.fail_interest_post_test();",
+      );
+    }
+    const queued = (await db.query<{ user_id: string }>("select user_id from finance_private.finance_job_retries"))
+      .rows;
+    expect(queued.map((r) => r.user_id)).toContain(owner);
+    expect(await postingAmounts(id)).toEqual([]);
+    await db.query("select finance_private.run_finance_catch_up()");
+    expect((await db.query("select user_id from finance_private.finance_job_retries")).rows).toEqual([]);
+    expect(await postingAmounts(id)).toEqual([1644]);
+  });
 });

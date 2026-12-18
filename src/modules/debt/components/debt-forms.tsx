@@ -157,7 +157,8 @@ export function RepaymentForm({
     BigInt(totalAmount) === BigInt(principalAmount) + BigInt(interestAmount);
   const warning = !matches
     ? "splitMismatch"
-    : principalLeft < 0 || interestLeft < 0
+    : principalAmount > Math.max(0, Number(debt.principal)) ||
+        interestAmount > Math.max(0, Number(debt.charged_interest))
       ? "splitExceeds"
       : !source || source.balance < totalAmount
         ? "sourceInsufficient"

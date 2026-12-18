@@ -29,7 +29,14 @@ export const walletFormSchema = z.object({
 export type WalletFormInput = z.input<typeof walletFormSchema>;
 export type WalletFormValues = z.output<typeof walletFormSchema>;
 
-export const walletUpdateSchema = walletFormSchema.omit({ openingBalance: true }).extend({ id: uuidSchema });
+// Existing pay-later wallets must stay editable, but this does not allow creating new ones.
+export const WALLET_UPDATE_TYPES = [...WALLET_TYPES, "pay_later"] as const;
+
+export const walletUpdateSchema = walletFormSchema
+  .omit({ openingBalance: true, type: true })
+  .extend({ id: uuidSchema, type: z.enum(WALLET_UPDATE_TYPES) });
+
+export type WalletUpdateValues = z.output<typeof walletUpdateSchema>;
 
 export const walletFilterSchema = z.object({
   type: z.enum(WALLET_TYPES).optional(),

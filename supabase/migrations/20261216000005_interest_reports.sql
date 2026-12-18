@@ -57,10 +57,11 @@ create function public.finance_details(p_from date,p_to date)
 returns table(assets bigint,liabilities bigint,interest_income bigint,interest_expense bigint,debt_payments bigint)
 language sql stable set search_path = '' as $$
   with balances as (
+    -- Amounts of different currencies are never added together; interest and debt exist only in VND.
     select coalesce(sum(greatest(0,b.balance)),0)::bigint as assets,
       coalesce(sum(greatest(0,-b.balance)),0)::bigint as liabilities
     from public.wallet_balances b join public.wallets w on w.id = b.wallet_id and w.user_id = b.user_id
-    where w.archived_at is null
+    where w.archived_at is null and w.currency = 'VND'
   ), interest as (
     select coalesce(sum(e.interest_income),0)::bigint as earned,coalesce(sum(e.interest_expense),0)::bigint as charged
     from public.finance_report_entries e where e.occurred_on between p_from and p_to

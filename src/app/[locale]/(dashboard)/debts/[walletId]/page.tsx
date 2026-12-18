@@ -20,8 +20,13 @@ import { listCategories } from "@/modules/transaction/services/transaction-servi
 import { archiveWalletAction } from "@/modules/wallet/actions";
 import { listWallets } from "@/modules/wallet/services/wallet-service";
 
-export default async function DebtPage({ params }: PageProps<"/[locale]/debts/[walletId]">) {
+export default async function DebtPage({ params, searchParams }: PageProps<"/[locale]/debts/[walletId]">) {
   const { locale, walletId } = await params;
+  const pageParam = (await searchParams).page;
+  const repaymentPage = Math.max(
+    1,
+    Number.parseInt(Array.isArray(pageParam) ? pageParam[0] : (pageParam ?? ""), 10) || 1,
+  );
   setRequestLocale(locale);
   if (!uuidSchema.safeParse(walletId).success) notFound();
   const { client, preferences } = await getAppContext(locale);
@@ -31,7 +36,7 @@ export default async function DebtPage({ params }: PageProps<"/[locale]/debts/[w
   const debt = (await listDebts(client)).find((item) => item.wallet_id === walletId);
   if (!debt) notFound();
   const [history, wallets, categories, sources] = await Promise.all([
-    getDebtHistory(client, walletId),
+    getDebtHistory(client, walletId, repaymentPage),
     listWallets(client, { includeArchived: true }),
     listCategories(client),
     listRepaymentSources(client),
@@ -39,7 +44,8 @@ export default async function DebtPage({ params }: PageProps<"/[locale]/debts/[w
   const walletNames = new Map(wallets.map(({ id, name }) => [id, name]));
   const debtWallet = wallets.find((w) => w.id === walletId);
   const openingDebt = -Number(debtWallet?.opening_balance ?? 0);
-  const reversed = new Set(history.repayments.flatMap((r) => (r.reversal_of_id ? [r.reversal_of_id] : [])));
+  const { page, pageCount } = history.repaymentPage;
+  const pageHref = (target: number) => ({ pathname: `/debts/${walletId}`, query: { page: String(target) } });
   return (
     <>
       <Link href="/debts" className="text-sm text-primary hover:underline">
@@ -185,7 +191,7 @@ export default async function DebtPage({ params }: PageProps<"/[locale]/debts/[w
                     </p>
                     {r.note ? <p className="break-all text-muted-foreground">{r.note}</p> : null}
                   </div>
-                  {r.kind === "reversal" || reversed.has(r.id) ? (
+                  {r.kind === "reversal" || history.reversedIds.has(r.id) ? (
                     <Badge variant="secondary">
                       {t(r.kind === "reversal" ? "interest.reversal" : "interest.reversed")}
                     </Badge>
@@ -207,6 +213,21 @@ export default async function DebtPage({ params }: PageProps<"/[locale]/debts/[w
               ))}
             </ul>
           )}
+          {pageCount > 1 ? (
+            <nav className="mt-3 flex items-center justify-between" aria-label="Pagination">
+              <Button asChild variant="outline" size="sm" disabled={page <= 1}>
+                <Link href={pageHref(Math.max(1, page - 1))} aria-disabled={page <= 1}>
+                  {t("common.previous")}
+                </Link>
+              </Button>
+              <span className="text-sm text-muted-foreground">{t("common.pageOf", { page, count: pageCount })}</span>
+              <Button asChild variant="outline" size="sm" disabled={page >= pageCount}>
+                <Link href={pageHref(Math.min(pageCount, page + 1))} aria-disabled={page >= pageCount}>
+                  {t("common.next")}
+                </Link>
+              </Button>
+            </nav>
+          ) : null}
         </CardContent>
       </Card>
       <Card>

@@ -143,9 +143,49 @@ begin
 end;
 $$;
 
-create function public.catch_up_interest() returns integer
-language sql security definer set search_path = '' as $$
-  select finance_private.catch_up(public.current_user_id_or_raise());
+-- True while a completed period is still unposted (for example after a capped catch-up).
+create function finance_private.asset_period_pending(p_user uuid, p_wallet uuid, p_today date) returns boolean
+language plpgsql stable set search_path = '' as $$
+declare
+  v_start date;
+  v_freq text;
+begin
+  select p.period_end + 1 into v_start
+  from public.interest_postings p
+  where p.wallet_id = p_wallet and p.user_id = p_user and p.reversal_of_id is null
+    and not exists (select 1 from public.interest_postings r where r.reversal_of_id = p.id)
+  order by p.period_end desc limit 1;
+  if not found then
+    select min(t.effective_from) into v_start from public.interest_terms t where t.user_id = p_user and t.wallet_id = p_wallet;
+  end if;
+  if v_start is null or v_start >= p_today then return false; end if;
+  select t.posting_frequency into v_freq from public.interest_terms t where t.user_id = p_user and t.wallet_id = p_wallet
+    and t.effective_from <= v_start order by t.effective_from desc limit 1;
+  return coalesce(case v_freq when 'daily' then v_start
+    else (date_trunc('month',v_start::timestamp) + interval '1 month - 1 day')::date end < p_today, false);
+end;
+$$;
+
+create function finance_private.catch_up_pending(p_user uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (
+    select 1 from (select distinct t.wallet_id from public.interest_terms t where t.user_id = p_user) w
+    where finance_private.asset_period_pending(p_user, w.wallet_id, finance_private.today(p_user))
+  );
+$$;
+
+-- `pending` is true when the per-wallet limit left periods unposted, so callers must not treat the data as current.
+create function public.catch_up_interest() returns table (processed integer, pending boolean)
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := public.current_user_id_or_raise();
+  v_processed integer;
+  v_pending boolean;
+begin
+  v_processed := finance_private.catch_up(v_user);
+  v_pending := finance_private.catch_up_pending(v_user);
+  return query select v_processed, v_pending;
+end;
 $$;
 
 create function public.preview_interest(p_wallet_id uuid) returns bigint

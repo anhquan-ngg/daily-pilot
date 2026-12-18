@@ -173,6 +173,9 @@ export type InterestPostingRow = {
 };
 
 export type DebtType = "credit_card" | "pay_later";
+
+/** `pending` is true while periods remain unposted after this call (catch-up work is capped per call). */
+export type CatchUpResult = { processed: number; pending: boolean };
 export type DebtCompounding = "simple" | "compound";
 export type DebtAccountRow = {
   id: string;
@@ -263,6 +266,7 @@ export type DebtOverviewRow = {
   next_due_amount: number;
   overdue_amount: number;
   status: "active" | "paid_off" | "closed";
+  catch_up_pending: boolean;
 };
 export type DebtStatementStatusRow = Pick<
   DebtStatementRow,
@@ -393,7 +397,7 @@ export type Database = {
         };
         Returns: string;
       };
-      catch_up_interest: { Args: Record<string, never>; Returns: number };
+      catch_up_interest: { Args: Record<string, never>; Returns: CatchUpResult[] };
       preview_interest: { Args: { p_wallet_id: string }; Returns: number | null };
       finance_details: {
         Args: { p_from: string; p_to: string };
@@ -452,7 +456,7 @@ export type Database = {
         Returns: string;
       };
       reverse_debt_repayment: { Args: { p_id: string }; Returns: string };
-      catch_up_debts: { Args: Record<string, never>; Returns: number };
+      catch_up_debts: { Args: Record<string, never>; Returns: CatchUpResult[] };
       debt_overview: { Args: Record<string, never>; Returns: DebtOverviewRow[] };
       debt_repayment_sources: { Args: Record<string, never>; Returns: { id: string; name: string; balance: number }[] };
       debt_statements: { Args: { p_wallet_id: string }; Returns: DebtStatementStatusRow[] };

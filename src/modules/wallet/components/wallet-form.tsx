@@ -8,10 +8,11 @@ import { NativeSelect } from "@/components/shared/native-select";
 import { Input } from "@/components/ui/input";
 import type { WalletRow } from "@/types/database";
 import { createWalletAction, updateWalletAction } from "../actions";
-import { WALLET_TYPES } from "../schemas/wallet";
+import { WALLET_TYPES, WALLET_UPDATE_TYPES } from "../schemas/wallet";
 
 export function WalletForm({ wallet, onDone }: { wallet?: WalletRow; onDone?: () => void }) {
   const t = useTranslations();
+  const types = wallet?.type === "pay_later" ? WALLET_UPDATE_TYPES : WALLET_TYPES;
   return (
     <ActionForm
       action={wallet ? updateWalletAction : createWalletAction}
@@ -24,7 +25,7 @@ export function WalletForm({ wallet, onDone }: { wallet?: WalletRow; onDone?: ()
       </Field>
       <Field name="type" label={t("common.type")}>
         <NativeSelect id="type" name="type" defaultValue={wallet?.type ?? "cash"}>
-          {WALLET_TYPES.map((type) => (
+          {types.map((type) => (
             <option key={type} value={type}>
               {t(`wallets.types.${type}`)}
             </option>

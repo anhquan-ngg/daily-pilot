@@ -328,7 +328,7 @@ New migrations, never edits to existing ones:
 - `post_interest_period(...)`: internal.
 - `catch_up_wallet_interest(user, wallet, today)`: internal. Locks the wallet `FOR UPDATE` and takes `pg_advisory_xact_lock('interest:'||wallet)`. It loops over completed unposted periods and, for liability wallets, writes statements before the settlement for each cycle.
 - User-facing functions, granted to `authenticated` and taking the owner from `auth.uid()`:
-  - `catch_up_interest()`: all of the user's wallets, today computed from `user_preferences.timezone`.
+  - `catch_up_interest()` and `catch_up_debts()`: all of the user's wallets, today computed from `user_preferences.timezone`. Each call is capped (62 periods per asset wallet, 400 steps per debt wallet) and returns `(processed, pending)`. `pending` is true while a completed period is still unwritten, so callers must treat "no error" and "caught up" as different results. The debt repayment, reversal and terms RPCs raise `Interest catch-up incomplete` (40001, `stale`) instead of reading a position that is still behind.
   - `preview_interest(wallet)`: accrued to today − 1.
   - `set_interest_terms(...)`: `effective_from` must be > the closed-through date. A change to method or frequency must start on a period boundary.
   - `reopen_interest_from(wallet, date)`.
@@ -356,7 +356,7 @@ New migrations, never edits to existing ones:
 
 **M12 `20261210000006_scheduled_jobs.sql`**
 - `scheduled_job_runs` (`job`, `started_at`, `finished_at`, `status`, `users_processed`, `users_failed`, `error_codes text[]`). RLS on, no grants.
-- `run_interest_catch_up_all()`, revoked from everyone. It loops over users who have terms and runs each user in a `begin … exception` sub-block, so one failing user does not abort the run.
+- `run_interest_catch_up_all()`, revoked from everyone. It loops over users who have terms and runs each user in a `begin … exception` sub-block, so one failing user does not abort the run. A failed owner is stored in `finance_job_retries` (user id and time only) and is retried at the start of the next run, before the cursor sweep continues. The row is removed after a successful run.
 - A **guarded** `do $$ … $$` block: if `pg_available_extensions` has `pg_cron`, create the extension and run `cron.schedule('interest-catch-up', '5 * * * *', 'select public.run_interest_catch_up_all()')`. The job runs hourly, so every timezone's midnight is covered. In PGlite the block is a no-op.
 
 **Backward compatibility.**
@@ -364,6 +364,7 @@ New migrations, never edits to existing ones:
 - An existing `credit_card` wallet has no terms, so it earns or charges nothing until it is set up.
 - Report totals do not change, except that `spendable_balance` now excludes `credit_card` wallets (R7, called out in the release notes).
 - The function signatures of the existing RPCs do not change.
+- **Rolling the app back is not export-safe.** "Export all data" reads the interest and debt tables (terms, postings, statements, repayments) and the CSV `source` column. If the app is rolled back to the merge base while the migrated database is kept, the old export still succeeds as JSON version 1 but omits those tables, so a copy that has the ledger rows without their terms, statements and allocations would be labelled complete. Roll back with a compatible export, or stop offering the old export, and take a full database dump first. The source data is not deleted and can be exported again by a compatible build.
 
 ## 11. Proposed API design (Server Actions → RPC; the existing convention, no REST)
 
@@ -373,7 +374,7 @@ Every action follows the existing pattern: `runAuthed(schema, formDataToObject(f
 |---|---|---|---|---|
 | `setInterestTermsAction` (interest) | `set_interest_terms` | walletId, side, enabled, effectiveFrom (isoDate), rate (`rateInputSchema`: percent 0–100, ≤4 dp, comma or dot), ratePeriod, balanceMethod or compounding, postingFrequency, grace, statementDay, dueDay, minPct | ok | invalid, not_found, period_closed, archived |
 | `reopenInterestAction` (interest) | `reopen_interest_from` | walletId, fromDate | ok | not_found, invalid |
-| `catchUpInterest` (service, called in finance pages before reads) | `catch_up_interest` | none | void (errors logged without amounts and not shown to the user) | — |
+| `catchUpInterest` (service, called in finance pages before reads) | `catch_up_interest` | none | `true` only when the RPC succeeded and nothing is still pending (errors are not logged with amounts or shown to the user); `catchUpDebts` behaves the same | — |
 | `listInterestTerms`, `listInterestPostings`, `previewInterest` (services) | select + `preview_interest` | walletId, page | rows | not_found |
 | `createDebtAction` (debt) | `create_debt_account` | name, type (credit_card or pay_later), openingDebt (≥ 0), creditor?, creditLimit?, openedOn, terms… | id | invalid, conflict |
 | `updateDebtAction` | update `debt_accounts` and `wallets` metadata | id, name, creditor, creditLimit, description | ok | not_found |
@@ -429,7 +430,7 @@ Every action follows the existing pattern: `runAuthed(schema, formDataToObject(f
 
 | Operation | Trigger | Period processed | Idempotency | Failure and retry |
 |---|---|---|---|---|
-| Daily or monthly interest posting (asset side) | pg_cron hourly; `catch_up_interest()` on finance page load | Every completed unposted period up to today − 1 in the user's timezone | Partial unique `(wallet, period_start)`, wallet `FOR UPDATE` and an advisory lock. A zero or waived period still gets a marker row. | Each user runs in a sub-transaction. A failure rolls back that user only. The next hourly run retries automatically, and a missed run (for example while the project is paused) is caught up. |
+| Daily or monthly interest posting (asset side) | pg_cron hourly; `catch_up_interest()` on finance page load | Every completed unposted period up to today − 1 in the user's timezone | Partial unique `(wallet, period_start)`, wallet `FOR UPDATE` and an advisory lock. A zero or waived period still gets a marker row. | Each user runs in a sub-transaction. A failure rolls back that user only. The failed owner is queued in `finance_job_retries` and retried first on the next hourly run, and a missed run (for example while the project is paused) is caught up. |
 | Debt interest capitalisation | same | Daily or cycle periods | same | same |
 | Statement generation and schedule update | same, before the cycle's settlement | Every `statement_date ≤ today − 1` | Partial unique `(wallet, statement_date)` | same |
 | Overdue detection | **Derived on read**, no job | — | — | — |
@@ -563,7 +564,7 @@ T7.1 and T7.2 can be built in parallel with T6.x.
 
 ### Phase 9: Regression, E2E and release
 - **T9.1** E2E.
-  - Description: new `tests/e2e/debt.spec.ts`, using `skipWithoutLocalAccount` and `signIn` from `tests/e2e/support/auth.ts`. Flow: create a card, record an expense on it, set terms effective one month back, open `/debts` (which triggers catch-up), see the interest charge, record a split repayment, and check balances and status. Add an interest-terms journey to `journey.spec.ts`.
+  - Description: new `tests/e2e/debt.spec.ts`, using `skipWithoutLocalAccount` and `signIn` from `tests/e2e/support/auth.ts`. Flow: create a card with a past opening date, an opening debt and a rate, open `/debts` (which triggers catch-up), see the interest charge, record a split repayment, and check balances and status. Add an interest-terms journey to `journey.spec.ts`.
   - Size: M.
 - **T9.2** Verification. Run `pnpm lint`, `typecheck`, `test`, `build`, `test:e2e`, and `db:reset` on local Supabase. Run `pnpm db:types` and diff the output against `src/types/database.ts`. Update `CONTINUITY.md`.
 
@@ -633,5 +634,5 @@ Each step ends with `pnpm lint && pnpm typecheck && pnpm test && pnpm build` gre
   - Run `pnpm db:start && pnpm db:reset` against local Supabase to apply the migrations with pg_cron available.
   - Run `pnpm db:types` and diff the output.
   - Run `pnpm test:e2e` against `next start`, on desktop and mobile.
-  - Do a manual pass: card → expense → terms back-dated one month → `/debts` shows the interest charge → split repayment → dashboard Net worth, Assets and Liabilities reconcile with the sum of wallet balances.
+  - Do a manual pass: create a debt account with a past opening date, an opening debt and a rate → `/debts` shows the interest charge → record a purchase dated today as a separate step → split repayment → dashboard Net worth, Assets and Liabilities reconcile with the sum of wallet balances.
   - Run the concurrency check from §15.

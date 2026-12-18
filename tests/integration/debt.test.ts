@@ -323,9 +323,12 @@ describe("interest charging", () => {
     const user = await newUser();
     const today = await todayOf(user);
     const opened = addDays(today, -5);
+    // The statement day falls on exactly one date inside the five days, so exactly one statement is created.
+    const statementDate = addDays(today, -3);
     const wallet = await createDebt(user, {
       opening: 10_000_000,
       opened,
+      statementDay: new Date(toMs(statementDate)).getUTCDate(),
       rate: 6,
       frequency: "daily",
       compounding: "compound",
@@ -346,8 +349,15 @@ describe("interest charging", () => {
     expect(rows.map((r) => Number(r.amount))).toEqual(expected);
     expect(expected[0]).toBe(1644);
     expect(rows[0].posted_on).toBe(addDays(opened, 1));
-    const statements = (await db.query("select * from public.debt_statements where wallet_id = $1", [wallet])).rows;
-    expect(statements.length).toBeGreaterThanOrEqual(0);
+    const statements = (
+      await db.query<{ cycle_start: string; statement_date: string; statement_balance: string }>(
+        "select cycle_start::text, statement_date::text, statement_balance::text from public.debt_statements where wallet_id = $1 order by statement_date",
+        [wallet],
+      )
+    ).rows;
+    expect(statements.map((s) => [s.cycle_start, s.statement_date])).toEqual([[opened, statementDate]]);
+    // Charges posted on or before the statement date: the first two daily periods.
+    expect(Number(statements[0].statement_balance)).toBe(10_000_000 + expected[0] + expected[1]);
   });
 
   it("waives interest when a statement is paid in full by its due date (grace)", async () => {
@@ -669,11 +679,16 @@ describe("statements and status", () => {
 });
 
 describe("terms", () => {
-  it("enforces ordering, closed periods and boundaries for method changes", async () => {
+  // The statement day is tomorrow's day of month, so no statement closes between the opening date and today.
+  async function openFixture() {
     const user = await newUser();
     const today = await todayOf(user);
-    const opened = monthStart(today, -3);
-    const wallet = await createDebt(user, { opening: 10_000_000, opened });
+    const opened = addDays(today, -10);
+    const wallet = await createDebt(user, {
+      opening: 10_000_000,
+      opened,
+      statementDay: new Date(toMs(addDays(today, 1))).getUTCDate(),
+    });
     const call = (date: string, compounding = "simple", frequency = "monthly", rate = 12) =>
       asUser(db, user, (q) =>
         q<{ id: string }>("select public.set_debt_terms($1,$2,$3,'annual',$4,$5) as id", [
@@ -684,18 +699,123 @@ describe("terms", () => {
           frequency,
         ]),
       );
+    return { user, today, opened, wallet, call };
+  }
+
+  it("rejects dates that are not after the latest terms or are in the future", async () => {
+    const { today, opened, call } = await openFixture();
     await expect(call(opened)).rejects.toThrow(/Debt terms must start/);
     await expect(call(addDays(today, 1))).rejects.toThrow(/Debt terms must start/);
+  });
+
+  it("stores a valid rate change with its own id and rate", async () => {
+    const { opened, wallet, call } = await openFixture();
+    const effectiveFrom = addDays(opened, 3);
+    const [row] = await call(effectiveFrom, "simple", "monthly", 18);
+    expect(row.id).toMatch(/^[0-9a-f-]{36}$/);
+    const stored = (
+      await db.query<{ rate: string }>("select rate::text from public.debt_terms where id = $1 and wallet_id = $2", [
+        row.id,
+        wallet,
+      ])
+    ).rows;
+    expect(stored.map((r) => Number(r.rate))).toEqual([18]);
+  });
+
+  it("only changes the method at the start of a settled period", async () => {
+    const { opened, call } = await openFixture();
+    // Unsettled, not the first day of the period and without terms of its own.
+    await expect(call(addDays(opened, 3), "compound", "monthly", 18)).rejects.toThrow(/start of a settled period/);
+  });
+});
+
+describe("catch-up completeness and guards", () => {
+  it("reports pending work until every due period is written", async () => {
+    const user = await newUser();
+    const today = await todayOf(user);
+    const wallet = await createDebt(user, { opening: 1_000_000, opened: addDays(today, -5), frequency: "daily" });
+    const pending = async () =>
+      (
+        await db.query<{ pending: boolean }>(
+          "select finance_private.debt_catch_up_pending($1,$2,$3::date) as pending",
+          [user, wallet, today],
+        )
+      ).rows[0].pending;
+    const overviewFlag = async () =>
+      (await asUser(db, user, (q) => q<{ catch_up_pending: boolean }>("select * from public.debt_overview()")))[0]
+        .catch_up_pending;
+    expect(await pending()).toBe(true);
+    expect(await overviewFlag()).toBe(true);
+    const [result] = await asUser(db, user, (q) =>
+      q<{ processed: number; pending: boolean }>("select * from public.catch_up_debts()"),
+    );
+    expect(result.processed).toBeGreaterThanOrEqual(5);
+    expect(result.pending).toBe(false);
+    expect(await pending()).toBe(false);
+    expect(await overviewFlag()).toBe(false);
+  });
+
+  it("rejects repayments dated in a closed interest period", async () => {
+    const user = await newUser();
+    const today = await todayOf(user);
+    const wallet = await createDebt(user, { opening: 5_000_000, opened: monthStart(today, -3) });
+    const source = await cash(user, 10_000_000);
+    await catchUp(user, wallet);
     const closed = (
       await db.query<{ d: string }>("select finance_private.debt_closed_through($1,$2)::text as d", [user, wallet])
     ).rows[0].d;
-    await call(addDays(closed, 1) > today ? today : addDays(closed, 1), "simple", "monthly", 18)
-      .catch((e: unknown) => {
-        throw e;
-      })
-      .catch(() => undefined);
-    await expect(call(addDays(closed, 1), "compound", "monthly", 18)).rejects.toThrow(
-      /start of a settled period|Debt terms must start/,
+    expect(closed < today).toBe(true);
+    const [header] = (
+      await db.query<{ id: string }>(
+        `insert into public.debt_repayments (user_id, kind, source_wallet_id, debt_wallet_id, amount, principal_amount, interest_amount, occurred_on)
+         values ($1,'repayment',$2,$3,1000,1000,0,$4) returning id`,
+        [user, source, wallet, closed],
+      )
+    ).rows;
+    await expect(
+      db.query(
+        `insert into public.transactions (user_id, wallet_id, type, amount, occurred_on, debt_repayment_id)
+         values ($1,$2,'transfer_in',1000,$3,$4)`,
+        [user, wallet, closed, header.id],
+      ),
+    ).rejects.toThrow(/Interest period closed/);
+  });
+
+  it("refuses a purchase that would push the debt past the safe integer limit", async () => {
+    const user = await newUser();
+    const today = await todayOf(user);
+    const wallet = await createDebt(user, { opening: 9_007_199_254_740_000, opened: today, rate: 0 });
+    await asUser(db, user, (q) => q("select public.create_transaction($1,'expense',500,$2)", [wallet, today]));
+    await expect(
+      asUser(db, user, (q) => q("select public.create_transaction($1,'expense',1000,$2)", [wallet, today])),
+    ).rejects.toThrow(/limit exceeded/);
+  });
+
+  it("keeps a user's own 'Interest expense' category and adds a differently named system one", async () => {
+    const user = await newUser();
+    await db.query("delete from public.categories where user_id = $1 and system_key = 'interest_expense'", [user]);
+    await db.query("insert into public.categories (user_id, kind, name) values ($1,'expense','Interest expense')", [
+      user,
+    ]);
+    await db.query("select finance_private.ensure_interest_expense_category($1)", [user]);
+    await db.query("select finance_private.ensure_interest_expense_category($1)", [user]);
+    const rows = (
+      await db.query<{ name: string; system_key: string | null }>(
+        "select name, system_key from public.categories where user_id = $1 and name ilike 'Interest expense%' order by name",
+        [user],
+      )
+    ).rows;
+    expect(rows).toHaveLength(2);
+    expect(rows.filter((r) => r.system_key === "interest_expense")).toHaveLength(1);
+    expect(rows.find((r) => r.system_key === null)?.name).toBe("Interest expense");
+  });
+
+  it("does not expose the wallet guard trigger function to public or anon", async () => {
+    const { rows } = await db.query<{ anon: boolean; pub: boolean }>(
+      `select has_function_privilege('anon','public.wallets_guard_immutable()','execute') as anon,
+        exists (select 1 from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+          where p.oid = 'public.wallets_guard_immutable()'::regprocedure and a.grantee = 0) as pub`,
     );
+    expect(rows[0]).toEqual({ anon: false, pub: false });
   });
 });

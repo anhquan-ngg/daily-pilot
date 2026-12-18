@@ -63,7 +63,10 @@ export function buildNotifications(stats: {
 
 export type NotificationsResult = {
   items: AppNotification[];
-  /** True when at least one source failed to load, so an empty list is not proof of "nothing to report". */
+  /**
+   * True when at least one source failed to load or is not caught up (a debt whose statements are still pending),
+   * so an empty list is not proof of "nothing to report".
+   */
   hasError: boolean;
 };
 
@@ -96,6 +99,10 @@ export async function getNotifications(
   return {
     items,
     hasError:
-      !tasksOk || events.status === "rejected" || running.status === "rejected" || debtResult.status === "rejected",
+      !tasksOk ||
+      events.status === "rejected" ||
+      running.status === "rejected" ||
+      debtResult.status === "rejected" ||
+      debts.some((d) => d.catch_up_pending),
   };
 }
