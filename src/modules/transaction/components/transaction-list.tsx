@@ -27,6 +27,7 @@ export function TransactionList({
   currency = "VND",
   readOnly = false,
   wallets = [],
+  debtWalletIds = [],
   categories = [],
   today = "",
 }: {
@@ -34,13 +35,18 @@ export function TransactionList({
   currency?: string;
   readOnly?: boolean;
   wallets?: Pick<WalletRow, "id" | "name" | "archived_at">[];
+  debtWalletIds?: string[];
   categories?: Pick<CategoryRow, "id" | "name" | "kind" | "system_key" | "archived_at">[];
   today?: string;
 }) {
   const t = useTranslations();
   const locale = useLocale();
+  const managed = new Set(debtWalletIds);
+  const standardWallets = wallets.filter((wallet) => !managed.has(wallet.id));
 
   const title = (item: TransactionListItem) => {
+    if (item.debt_repayment_id) return t("transactions.debtPayment");
+    if (item.interest_posting_id && item.type === "expense") return t("transactions.interestReversal");
     if (item.description) return item.description;
     if (item.type === "transfer_in" || item.type === "transfer_out") return t(`transactions.types.${item.type}`);
     if (item.category) {
@@ -55,8 +61,15 @@ export function TransactionList({
       {items.map((item) => {
         const isTransfer = item.type === "transfer_in" || item.type === "transfer_out";
         const Icon = isTransfer ? ArrowLeftRight : item.signed_amount > 0 ? ArrowDownLeft : ArrowUpRight;
-        const canEdit = !readOnly && wallets.length > 0 && (!isTransfer || item.transfer !== null);
-        const canRefund = !readOnly && item.type === "expense" && wallets.length > 0 && today !== "";
+        const isSystem =
+          item.interest_posting_id !== null || item.debt_charge_id !== null || item.debt_repayment_id !== null;
+        const isDebtPurchase = managed.has(item.wallet_id);
+        const refundWallets = isDebtPurchase
+          ? wallets.filter((w) => w.id === item.wallet_id && !w.archived_at)
+          : standardWallets;
+        const canEdit =
+          !isSystem && !isDebtPurchase && standardWallets.length > 0 && (!isTransfer || item.transfer !== null);
+        const canRefund = !isSystem && item.type === "expense" && refundWallets.length > 0 && today !== "";
         return (
           <li key={item.id} className="flex items-center gap-3 px-4 py-3">
             <span
@@ -93,7 +106,7 @@ export function TransactionList({
                 !isTransfer && (item.signed_amount > 0 ? "text-success" : "text-foreground"),
               )}
             />
-            {readOnly ? null : (
+            {readOnly || isSystem ? null : (
               <div className="flex items-center gap-0.5">
                 {canRefund ? (
                   <FormDialog
@@ -111,7 +124,8 @@ export function TransactionList({
                   >
                     {
                       <TransactionForm
-                        wallets={wallets}
+                        wallets={refundWallets}
+                        fixedDate={isDebtPurchase}
                         categories={categories}
                         today={today}
                         refundOf={{
@@ -134,24 +148,31 @@ export function TransactionList({
                     title={isTransfer ? t("transactions.editTransfer") : t("transactions.edit")}
                   >
                     {isTransfer && item.transfer ? (
-                      <TransferForm wallets={wallets} today={today} transfer={item.transfer} />
+                      <TransferForm wallets={standardWallets} today={today} transfer={item.transfer} />
                     ) : (
-                      <TransactionForm wallets={wallets} categories={categories} today={today} transaction={item} />
+                      <TransactionForm
+                        wallets={standardWallets}
+                        categories={categories}
+                        today={today}
+                        transaction={item}
+                      />
                     )}
                   </FormDialog>
                 ) : null}
-                <ConfirmAction
-                  action={deleteTransactionAction}
-                  fields={{ id: item.id, transferId: item.transfer_id ?? "" }}
-                  title={t("transactions.deleteTitle")}
-                  body={isTransfer ? t("transactions.deleteTransferBody") : t("transactions.deleteBody")}
-                  confirmLabel={t("common.delete")}
-                  trigger={
-                    <Button variant="ghost" size="icon" aria-label={t("common.delete")}>
-                      <Trash2 className="size-4" />
-                    </Button>
-                  }
-                />
+                {isDebtPurchase ? null : (
+                  <ConfirmAction
+                    action={deleteTransactionAction}
+                    fields={{ id: item.id, transferId: item.transfer_id ?? "" }}
+                    title={t("transactions.deleteTitle")}
+                    body={isTransfer ? t("transactions.deleteTransferBody") : t("transactions.deleteBody")}
+                    confirmLabel={t("common.delete")}
+                    trigger={
+                      <Button variant="ghost" size="icon" aria-label={t("common.delete")}>
+                        <Trash2 className="size-4" />
+                      </Button>
+                    }
+                  />
+                )}
               </div>
             )}
           </li>

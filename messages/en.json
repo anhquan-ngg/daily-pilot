@@ -73,11 +73,14 @@
     "language": "Language",
     "notificationItems": {
       "due_today_tasks": "{count} task(s) due today",
+      "debt_due_soon": "Debt payments due soon: {count}",
+      "debt_overdue": "Overdue debt payments: {count}",
       "overdue_tasks": "{count} overdue task(s)",
       "running_timer": "Timer is running",
       "today_events": "{count} event(s) today"
     },
-    "notificationsError": "Some notifications could not be loaded. Please try again later."
+    "notificationsError": "Some notifications could not be loaded. Please try again later.",
+    "debts": "Debts"
   },
   "theme": {
     "light": "Light",
@@ -102,6 +105,9 @@
   "dashboard": {
     "title": "Overview",
     "totalBalance": "Total balance",
+    "netWorth": "Net worth",
+    "assets": "Assets",
+    "liabilities": "Liabilities",
     "spendableBalance": "Spendable balance",
     "income": "Income",
     "expense": "Expenses",
@@ -140,7 +146,8 @@
       "e_wallet": "E-wallet",
       "savings": "Savings account",
       "credit_card": "Credit card",
-      "other": "Other"
+      "other": "Other",
+      "pay_later": "Pay later"
     }
   },
   "transactions": {
@@ -182,13 +189,17 @@
       "other_expense": "Other expense",
       "salary": "Salary",
       "bonus": "Bonus",
-      "other_income": "Other income"
+      "other_income": "Other income",
+      "interest_income": "Interest income",
+      "interest_expense": "Interest expense"
     },
     "edit": "Edit transaction",
     "editTransfer": "Edit transfer",
     "refund": "Refund",
     "refundBadge": "Refund",
-    "refundTitle": "Record refund"
+    "refundTitle": "Record refund",
+    "debtPayment": "Debt repayment",
+    "interestReversal": "Interest reversal"
   },
   "tasks": {
     "title": "Tasks",
@@ -291,9 +302,9 @@
     "timeByActivity": "Time by activity",
     "definitionsTitle": "How metrics are calculated",
     "definitionIncome": "Income: money received, excluding transfers and refunds.",
-    "definitionExpense": "Expenses: money spent minus refunds. Transfers between your wallets are never counted.",
-    "definitionNet": "Net cash flow: income minus expenses in the selected period.",
-    "definitionBalance": "Total balance: opening balances plus every recorded transaction in active wallets."
+    "definitionExpense": "Expenses: purchases and posted interest charges, minus refunds. Transfers and debt repayments are not expenses.",
+    "definitionNet": "Net cash flow: recorded income minus expenses in the selected period. Credit purchases are included when recorded, not when repaid.",
+    "definitionBalance": "Net worth: assets minus liabilities, using recorded balances in active wallets."
   },
   "quickAdd": {
     "title": "Quick add",
@@ -347,7 +358,19 @@
     "pageTitle": "Something went wrong",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist.",
-    "backHome": "Back to overview"
+    "backHome": "Back to overview",
+    "period_closed": "Interest has already been posted for that date. Interest periods can't be changed.",
+    "system_row": "Interest entries are created automatically and can't be edited.",
+    "interest_locked": "This wallet's type, opening balance and archive state are locked once interest is set up.",
+    "allocation_mismatch": "Principal and interest must add up to the total.",
+    "principal_exceeds": "Principal exceeds the outstanding principal.",
+    "overpayment": "The payment exceeds the total outstanding debt.",
+    "interest_exceeds": "Interest exceeds the unpaid charged interest.",
+    "insufficient_funds": "The source wallet does not have enough funds.",
+    "invalid_debt_source": "Choose an active VND wallet other than savings or a liability wallet.",
+    "debt_outstanding": "Repay the balance and settle any accrued interest before archiving.",
+    "debt_date": "Debt purchases and repayments must use today’s date.",
+    "debt_operation": "Use a purchase, refund or repayment for this account."
   },
   "validation": {
     "required": "This field is required.",
@@ -357,6 +380,118 @@
     "end_before_start": "End must be after start.",
     "same_wallet": "Choose a different wallet.",
     "invalid_timezone": "Unknown timezone.",
-    "generic": "Invalid value."
+    "generic": "Invalid value.",
+    "invalid_rate": "Enter a rate between 0 and 100 with at most 6 decimals.",
+    "grace_requires_monthly": "Statement grace requires monthly interest posting.",
+    "allocation_mismatch": "Principal and interest must add up to the total."
+  },
+  "interest": {
+    "title": "Interest",
+    "setup": "Set up interest",
+    "settings": "Interest settings",
+    "history": "Interest history",
+    "historyEmpty": "No interest has been posted yet.",
+    "notConfigured": "Interest is not set up.",
+    "off": "Interest is off",
+    "current": "Current terms",
+    "saved": "Interest settings saved",
+    "rate": "Interest rate (%)",
+    "rateHint": "Whole or decimal percentage, up to 6 decimals.",
+    "ratePeriod": "Rate period",
+    "effectiveFrom": "Effective from",
+    "effectiveFromHint": "Changes apply from this date and must start after the previous terms. Switching to monthly posting or changing the balance method needs the 1st of a month.",
+    "enabled": "Earn interest",
+    "balanceMethod": "Balance used",
+    "postingFrequency": "Credited",
+    "periods": {
+      "monthly": "Per month",
+      "annual": "Per year"
+    },
+    "methods": {
+      "daily_balance": "Daily closing balance",
+      "period_end_balance": "Balance at period end"
+    },
+    "frequencies": {
+      "daily": "Daily",
+      "monthly": "Monthly"
+    },
+    "ratePerPeriod": "{rate}% {period}",
+    "preview": "Accrued, not yet posted",
+    "refreshFailed": "Interest could not be updated. Balances and reports may not include the latest interest.",
+    "previewPending": "Shown once the month ends",
+    "previewNone": "Nothing to post yet",
+    "periodLabel": "{from} to {to}",
+    "postedOn": "Posted {date}",
+    "reversed": "Reversed",
+    "reversal": "Reversal"
+  },
+  "debts": {
+    "title": "Debts",
+    "new": "New debt",
+    "empty": "No credit cards or pay-later accounts yet.",
+    "name": "Name",
+    "type": "Account type",
+    "openingDebt": "Opening debt",
+    "openedOn": "Opened on",
+    "creditor": "Creditor",
+    "creditLimit": "Credit limit (reference only)",
+    "statementDay": "Statement day",
+    "dueDay": "Payment due day",
+    "grace": "Waive cycle interest if the full statement is paid by its due date",
+    "method": "Calculation method",
+    "methods": {
+      "simple": "Simple interest",
+      "compound": "Compound interest"
+    },
+    "frequency": "Interest charged",
+    "outstanding": "Total outstanding",
+    "principal": "Principal",
+    "chargedInterest": "Unpaid charged interest",
+    "accruedInterest": "Accrued, not yet charged",
+    "overdue": "Overdue",
+    "details": "Account details",
+    "edit": "Edit creditor or credit limit",
+    "nextDue": "Due {date}",
+    "status": {
+      "active": "Active",
+      "paid_off": "Paid off",
+      "closed": "Archived"
+    },
+    "statements": "Statements",
+    "noStatements": "No statements yet.",
+    "statementStatus": {
+      "unpaid": "Unpaid",
+      "partially_paid": "Partially paid",
+      "paid": "Paid",
+      "paid_late": "Paid late",
+      "overdue": "Overdue"
+    },
+    "chargeStatus": {
+      "charged": "Charged",
+      "zero": "No interest",
+      "waived": "Waived"
+    },
+    "termsHistory": "Interest terms history",
+    "repay": "Record repayment",
+    "purchase": "Record purchase",
+    "repayments": "Repayment history",
+    "noRepayments": "No repayments yet.",
+    "noSources": "Create or restore an eligible VND wallet to make a repayment.",
+    "source": "Source wallet",
+    "available": "Available:",
+    "repaymentAmount": "Total repayment",
+    "repaymentDate": "Repayment date: {date}",
+    "confirmRepayment": "Confirm repayment",
+    "remainingPrincipal": "Principal remaining",
+    "remainingInterest": "Interest remaining",
+    "splitMismatch": "Principal and interest must add up to the repayment amount.",
+    "splitExceeds": "An allocation exceeds the outstanding amount.",
+    "sourceInsufficient": "The source wallet does not have enough funds.",
+    "note": "Note",
+    "reverse": "Reverse repayment",
+    "reverseBody": "Record an opposite transaction dated today. The original repayment will stay in the history.",
+    "refreshFailed": "Interest could not be updated. Reload before making a repayment.",
+    "upcoming": "Upcoming debt payments",
+    "noUpcoming": "No upcoming debt payments."
   }
 }

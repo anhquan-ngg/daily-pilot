@@ -2,6 +2,7 @@ import {
   Calendar,
   CalendarClock,
   ChartColumn,
+  CreditCard,
   LayoutDashboard,
   ListChecks,
   Receipt,
@@ -21,6 +22,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/wallets", labelKey: "wallets", icon: Wallet },
       { href: "/transactions", labelKey: "transactions", icon: Receipt },
+      { href: "/debts", labelKey: "debts", icon: CreditCard },
     ],
   },
   {

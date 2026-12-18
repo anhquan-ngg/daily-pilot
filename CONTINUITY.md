@@ -1,6 +1,6 @@
 # Continuity
 
-Last updated: 2026-12-09
+Last updated: 2026-12-16
 
 ## Current objective
 
@@ -65,9 +65,25 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - Matched the dashboard theme trigger to the other topbar icons and both sign-in preferences to 44 px. Aligned page actions in Transactions and Wallets, category creation, custom-range and task filters, and the timer's Start/Stop buttons. Compact pagination and row actions are unchanged.
 - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (178 passed), `pnpm build`, and Playwright on the local production build (25 passed, 5 intentionally skipped by device). Visually checked the requested Vietnamese month view at desktop and mobile sizes.
 
+## Wallet interest and managed debt (2026-12-16)
+
+- Wallet interest: VND bank, e-wallet and savings accounts support effective-dated nominal rates, Actual/365 Fixed, daily or period-end balances, and daily or monthly credits. The ledger keeps each calculation and the carried fractional remainder.
+- Managed credit cards and pay-later wallets track purchases, daily/monthly simple or compound charges, immutable statements, optional grace and overdue balances. A repayment uses an eligible non-savings VND asset wallet, requires an explicit principal/charged-interest split, and writes both legs atomically. A correction appends a reversal.
+- Overview/Insights, notifications and exports distinguish charged interest from repayments. SQL catch-up is owner-scoped; the optional hourly pg_cron job calls the same worker without external credentials. See [financial model](docs/database/FINANCIAL_MODEL.md) and [ADR 0004](docs/adr/0004-append-only-interest-and-debt.md).
+- Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (236 passed), `pnpm build`, `git diff --check`, and Playwright smoke checks (14 passed, 20 skipped without local auth). Docker Desktop's daemon was unavailable, so local Supabase migration/type generation, multi-connection testing and authenticated E2E were not run. The tests exercise the SQL worker but not hosted Cron registration.
+- Limits: no legacy-card conversion, public repair of closed periods, minimum payment schedule or enforced credit limit. Managed purchases, repayments and repayment reversals use today's local date. Interest wallets cannot be archived while they retain terms.
+
+## PR #13 review follow-up (2026-12-18)
+
+- `catch_up_interest()` and `catch_up_debts()` now return `(processed, pending)`. The services, Overview, wallet and debt pages treat data as fresh only when nothing is pending. Debt repayment, reversal and terms RPCs raise `40001` (`stale`) rather than read a position that is still behind. `debt_overview` has `catch_up_pending`, and the notification menu shows its error state instead of "nothing to report" for such debts.
+- Debt ledger guard: repayments and reversals dated in a closed interest period are rejected; purchases cannot push a debt past 2^53-1; statements no longer have an upper-bound check, so catch-up cannot block a repayment. The system `Interest expense` category no longer collides with a user category of the same name.
+- The finance worker queues failed owners in `finance_job_retries` and retries them first on the next run. `finance_details` assets and liabilities cover VND wallets only.
+- Debt detail repayments are paged (20 per page) with reversal state looked up by original ID; asset interest history loads reversals that fall outside its 500-row window. Existing `pay_later` wallets can be renamed through `WalletForm` without allowing new `pay_later` wallets.
+- Migrations were edited in place because this PR is unmerged and unreleased. Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (247 passed), `pnpm build` and `git diff --check`; local Supabase and E2E were not run.
+
 ## In progress / pending
 
-- Not started: budgets, debts, savings, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.
+- Not started: budgets, savings goals, recurring transactions, focus sessions, habits, goals, Telegram, Google Calendar.
 
 ## Decisions
 
