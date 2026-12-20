@@ -1,26 +1,39 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { rangeBounds, type DateRange } from "@/lib/utils/dates";
+import { catchUpDebts } from "@/modules/debt/services/debt-service";
+import { catchUpInterest } from "@/modules/interest/services/interest-service";
 
 type Client = SupabaseClient<Database>;
 
 const num = (value: number | string | null | undefined) => Number(value ?? 0);
 
 export async function getFinanceOverview(client: Client, range: DateRange) {
-  const [summary, categories, daily] = await Promise.all([
-    client.rpc("finance_summary", { p_from: range.from, p_to: range.to }),
-    client.rpc("spending_by_category", { p_from: range.from, p_to: range.to }),
-    client.rpc("daily_cash_flow", { p_from: range.from, p_to: range.to }),
+  const interestFresh = await catchUpInterest(client);
+  const debtFresh = await catchUpDebts(client);
+  const args = { p_from: range.from, p_to: range.to };
+  const [summary, categories, daily, details] = await Promise.all([
+    client.rpc("finance_summary", args),
+    client.rpc("spending_by_category", args),
+    client.rpc("daily_cash_flow", args),
+    client.rpc("finance_details", args),
   ]);
+  if (details.error) throw details.error;
   if (summary.error) throw summary.error;
   if (categories.error) throw categories.error;
   if (daily.error) throw daily.error;
 
   const row = summary.data?.[0];
   return {
+    financeFresh: interestFresh && debtFresh,
     totalBalance: num(row?.total_balance),
     spendableBalance: num(row?.spendable_balance),
     income: num(row?.income),
+    assets: num(details.data?.[0]?.assets),
+    liabilities: num(details.data?.[0]?.liabilities),
+    interestIncome: num(details.data?.[0]?.interest_income),
+    interestExpense: num(details.data?.[0]?.interest_expense),
+    debtPayments: num(details.data?.[0]?.debt_payments),
     expense: num(row?.expense),
     netCashFlow: num(row?.net_cash_flow),
     spendingByCategory: (categories.data ?? []).map((c) => ({

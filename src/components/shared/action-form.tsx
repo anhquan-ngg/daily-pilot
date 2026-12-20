@@ -37,6 +37,7 @@ type ActionFormProps = {
   className?: string;
   successMessage?: string;
   submitVariant?: "default" | "destructive";
+  submitDisabled?: boolean;
 };
 
 export function ActionForm({
@@ -48,6 +49,7 @@ export function ActionForm({
   className,
   successMessage,
   submitVariant = "default",
+  submitDisabled = false,
 }: ActionFormProps) {
   const t = useTranslations();
   const formRef = useRef<HTMLFormElement>(null);
@@ -70,6 +72,7 @@ export function ActionForm({
   // clearing the fields when the server returns a validation error.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending || submitDisabled) return;
     const formData = new FormData(event.currentTarget);
     startTransition(() => runAction(formData));
   };
@@ -86,7 +89,7 @@ export function ActionForm({
             {t(`errors.${topError}`)}
           </p>
         ) : null}
-        <Button type="submit" disabled={pending} variant={submitVariant} className="w-full sm:w-auto">
+        <Button type="submit" disabled={pending || submitDisabled} variant={submitVariant} className="w-full sm:w-auto">
           {pending ? t("common.loading") : submitLabel}
         </Button>
       </form>

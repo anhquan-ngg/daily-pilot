@@ -18,6 +18,17 @@ erDiagram
   TRANSFERS ||--|{ TRANSACTIONS : "two legs"
   TRANSACTIONS ||--o{ TRANSACTIONS : "refund_of_id"
   WALLETS ||--o{ TRANSFERS : "from / to"
+  WALLETS ||--o{ INTEREST_TERMS : "effective dated"
+  WALLETS ||--o{ INTEREST_POSTINGS : earns
+  INTEREST_POSTINGS ||--o| TRANSACTIONS : credits
+  WALLETS ||--o| DEBT_ACCOUNTS : "managed liability"
+  DEBT_ACCOUNTS ||--o{ DEBT_TERMS : "effective dated"
+  DEBT_ACCOUNTS ||--o{ DEBT_STATEMENTS : snapshots
+  DEBT_ACCOUNTS ||--o{ DEBT_INTEREST_CHARGES : accrues
+  DEBT_INTEREST_CHARGES ||--o| TRANSACTIONS : charges
+  DEBT_ACCOUNTS ||--o{ DEBT_REPAYMENTS : settles
+  WALLETS ||--o{ DEBT_REPAYMENTS : funds
+  DEBT_REPAYMENTS ||--|{ TRANSACTIONS : "two legs"
 
   PROJECTS ||--o{ TASKS : contains
   TASKS ||--o{ CALENDAR_EVENTS : "task_id (set null)"
@@ -53,6 +64,7 @@ erDiagram
 
 `allowed_emails` is standalone (no foreign keys) and not readable by clients.
 
-Planned tables (not yet migrated): `budgets`, `debts`, `debt_payments`, `saving_goals`, `saving_contributions`,
-`recurring_transactions(_occurrences)`, `labels`, `focus_sessions`, `habits`, `habit_logs`, `goals`, `notifications`,
-`notification_preferences`, `integration_accounts`, `integration_sync_states`, `scheduled_job_runs`.
+Interest and debt child rows use same-owner composite foreign keys via `wallet_id`. Repayment and asset-interest reversals link back to their originals. Scheduler state is private and not part of the user ledger.
+
+Planned tables (not yet migrated): `budgets`, `saving_goals`, `saving_contributions`, `recurring_transactions(_occurrences)`, `labels`,
+`focus_sessions`, `habits`, `habit_logs`, `goals`, `notifications`, `notification_preferences`, `integration_accounts`, `integration_sync_states`.

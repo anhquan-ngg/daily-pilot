@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, WalletRow } from "@/types/database";
-import type { WalletFormValues } from "../schemas/wallet";
+import type { WalletFormValues, WalletUpdateValues } from "../schemas/wallet";
 
 type Client = SupabaseClient<Database>;
 
@@ -51,7 +51,7 @@ export async function createWallet(client: Client, userId: string, values: Walle
 export async function updateWallet(
   client: Client,
   id: string,
-  values: Pick<WalletFormValues, "name" | "type" | "color" | "description">,
+  values: Pick<WalletUpdateValues, "name" | "type" | "color" | "description">,
 ) {
   return client
     .from("wallets")

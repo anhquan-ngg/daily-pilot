@@ -1,0 +1,7 @@
+# ADR 0004: Append-only interest and debt movements
+
+- **Status:** Accepted for the first release of wallet interest and managed debt.
+- **Decision:** Keep `transactions` as the only source of wallet money movements, and derive balances as in ADR 0002. Interest postings, debt charges, statements, managed debt purchases/refunds and repayment legs cannot be edited or deleted through the application. A repayment correction appends an opposite repayment and two opposite ledger legs. Ordinary transfers and income/expenses retain the existing edit/delete behavior except where they affect a settled interest period.
+- **Why:** An immutable posting makes historical rates, period boundaries and repayment splits explainable. One ledger still serves balances and reports; a repayment is not an operating expense. The purchase and any subsequently posted interest are the expenses.
+- **Concurrency:** A transaction-scoped per-owner lock serializes finance RPCs and catch-up across both wallets and liabilities. Repayment also locks wallet rows, checks the source's minimum projected ledger balance, checks the current debt position and writes both legs atomically. This favors integrity over parallel writes within one personal account.
+- **Consequences:** Prior periods cannot be silently repaired; asset-interest reopen is private pending an atomic correction workflow. Existing credit-card wallets keep legacy transaction behavior; new managed cards and pay-later accounts use the Debt flow. No cached money balances, extra backend, paid services or service-role key.

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Archive, ArchiveRestore, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-delete";
@@ -13,7 +14,7 @@ import { archiveWalletAction } from "../actions";
 import type { WalletWithBalance } from "../services/wallet-service";
 import { WalletForm } from "./wallet-form";
 
-export function WalletCard({ wallet }: { wallet: WalletWithBalance }) {
+export function WalletCard({ wallet, interest }: { wallet: WalletWithBalance; interest?: ReactNode }) {
   const t = useTranslations();
   const archived = wallet.archived_at !== null;
   return (
@@ -40,6 +41,7 @@ export function WalletCard({ wallet }: { wallet: WalletWithBalance }) {
           <Money amount={wallet.balance} currency={wallet.currency} className="block text-xl font-semibold [overflow-wrap:anywhere] sm:text-2xl" />
         </div>
         {wallet.description ? <p className="truncate text-sm text-muted-foreground">{wallet.description}</p> : null}
+        {interest}
         <div className="flex flex-wrap items-center gap-1">
           <FormDialog
             trigger={

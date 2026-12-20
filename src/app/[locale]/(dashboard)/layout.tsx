@@ -5,6 +5,7 @@ import { DesktopSidebar } from "@/components/layouts/sidebar";
 import { Topbar } from "@/components/layouts/topbar";
 import { getAppContext } from "@/lib/auth/context";
 import { todayIn } from "@/lib/utils/dates";
+import { listDebtWalletIds } from "@/modules/debt/services/debt-service";
 import { getNotifications, type NotificationsResult } from "@/modules/profile/services/notification-service";
 import { listWallets } from "@/modules/wallet/services/wallet-service";
 import { listCategories } from "@/modules/transaction/services/transaction-service";
@@ -12,16 +13,18 @@ import { listCategories } from "@/modules/transaction/services/transaction-servi
 async function Shell({ locale, children }: { locale: string; children: ReactNode }) {
   const { user, client, profile, preferences } = await getAppContext(locale);
   const today = todayIn(preferences.timezone);
-  const [wallets, categories, notifications, t] = await Promise.all([
+  const [wallets, categories, notifications, t, debtWalletIds] = await Promise.all([
     listWallets(client),
     listCategories(client),
-    getNotifications(client, today, preferences.timezone).catch(
-      (): NotificationsResult => ({ items: [], hasError: true }),
-    ),
+    getNotifications(client, today, preferences.timezone).catch((): NotificationsResult => ({
+      items: [],
+      hasError: true,
+    })),
     getTranslations({ locale, namespace: "common" }),
+    listDebtWalletIds(client),
   ]);
   const quickAdd = {
-    wallets: wallets.map(({ id, name }) => ({ id, name })),
+    wallets: wallets.filter(({ id }) => !debtWalletIds.includes(id)).map(({ id, name }) => ({ id, name })),
     categories: categories.map(({ id, name, kind, system_key }) => ({ id, name, kind, system_key })),
     today,
   };

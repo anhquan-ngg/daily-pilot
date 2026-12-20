@@ -14,13 +14,13 @@ export async function GET(request: NextRequest) {
 
   return withUser(async ({ client }) => {
     const rows: (string | number | null)[][] = [
-      ["date", "type", "wallet", "category", "amount", "signed_amount", "description", "note"],
+      ["date", "type", "wallet", "category", "amount", "signed_amount", "description", "note", "source"],
     ];
     for (let offset = 0; offset < MAX_ROWS; offset += BATCH) {
       let query = client
         .from("transactions")
         .select(
-          "occurred_on, type, amount, signed_amount, description, note, wallet:wallets!transactions_wallet_id_user_id_fkey(name), category:categories(name)",
+          "occurred_on, type, amount, signed_amount, description, note, refund_of_id, transfer_id, interest_posting_id, debt_charge_id, debt_repayment_id, wallet:wallets!transactions_wallet_id_user_id_fkey(name), category:categories(name)",
         )
         .order("occurred_on", { ascending: false })
         .order("created_at", { ascending: false })
@@ -46,6 +46,11 @@ export async function GET(request: NextRequest) {
         signed_amount: number;
         description: string | null;
         note: string | null;
+        interest_posting_id: string | null;
+        debt_charge_id: string | null;
+        debt_repayment_id: string | null;
+        transfer_id: string | null;
+        refund_of_id: string | null;
         wallet: { name: string } | null;
         category: { name: string } | null;
       }[]) {
@@ -58,6 +63,19 @@ export async function GET(request: NextRequest) {
           Number(r.signed_amount),
           r.description,
           r.note,
+          r.interest_posting_id
+            ? r.type === "expense"
+              ? "interest_reversal"
+              : "interest_income"
+            : r.debt_charge_id
+              ? "interest_expense"
+              : r.debt_repayment_id
+                ? "debt_repayment"
+                : r.transfer_id
+                  ? "transfer"
+                  : r.refund_of_id
+                    ? "refund"
+                    : "",
         ]);
       }
       if (data.length < BATCH) break;

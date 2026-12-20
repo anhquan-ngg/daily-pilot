@@ -9,6 +9,18 @@ export type ErrorCode =
   | "archived"
   | "refund_exceeds"
   | "cross_currency"
+  | "period_closed"
+  | "system_row"
+  | "interest_locked"
+  | "allocation_mismatch"
+  | "principal_exceeds"
+  | "overpayment"
+  | "interest_exceeds"
+  | "insufficient_funds"
+  | "invalid_debt_source"
+  | "debt_outstanding"
+  | "debt_date"
+  | "debt_operation"
   | "timer_running"
   | "no_timer"
   | "unknown";
@@ -50,6 +62,20 @@ export function mapDbError(error: NonNullable<DbError>): ErrorCode {
     case "23514":
     case "22023":
     case "23502":
+      if (/repayment allocation mismatch/i.test(message)) return "allocation_mismatch";
+      if (/repayment exceeds total outstanding debt/i.test(message)) return "overpayment";
+      if (/principal exceeds outstanding principal/i.test(message)) return "principal_exceeds";
+      if (/interest exceeds charged interest/i.test(message)) return "interest_exceeds";
+      if (/insufficient funds/i.test(message)) return "insufficient_funds";
+      if (/repayment source not allowed/i.test(message)) return "invalid_debt_source";
+      if (/debt wallet cannot be archived/i.test(message)) return "debt_outstanding";
+      if (/must be dated today/i.test(message)) return "debt_date";
+      if (/debt wallets accept only|wallet is not a debt account|debt refunds must use/i.test(message))
+        return "debt_operation";
+      if (/repayment already reversed/i.test(message)) return "conflict";
+      if (/interest period closed/i.test(message)) return "period_closed";
+      if (/system transaction/i.test(message)) return "system_row";
+      if (/after interest is configured|interest wallet cannot be archived/i.test(message)) return "interest_locked";
       if (/archived/i.test(message)) return "archived";
       if (/exceeds|lower than the refunds/i.test(message)) return "refund_exceeds";
       if (/cross-currency/i.test(message)) return "cross_currency";

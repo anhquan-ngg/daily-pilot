@@ -115,7 +115,8 @@ test("core journey: wallet, income, expense, transfer, task, timer, dashboard", 
   );
   await page.goto("/en");
   await expect(page.getByText("Net cash flow")).toBeVisible();
-  await expect(page.getByText("Total balance")).toBeVisible();
+  await expect(page.getByText("Net worth", { exact: true })).toBeVisible();
+  await expect(page.getByText("Liabilities", { exact: true })).toBeVisible();
   await page.goto("/en/insights");
   await expect(page.getByText("How metrics are calculated")).toBeVisible();
 });

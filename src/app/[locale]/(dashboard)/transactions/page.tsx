@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/auth/context";
 import { todayIn } from "@/lib/utils/dates";
+import { listDebtWalletIds } from "@/modules/debt/services/debt-service";
 import { TransactionActionsBar } from "@/modules/transaction/components/transaction-actions-bar";
 import { CategoryManagerDialog } from "@/modules/transaction/components/category-manager";
 import { TransactionFiltersForm } from "@/modules/transaction/components/transaction-filters";
@@ -30,10 +31,11 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
   const filters = parsed.success ? parsed.data : transactionFilterSchema.parse({});
 
   const { client, preferences } = await getAppContext(locale);
-  const [wallets, categories, result] = await Promise.all([
+  const [wallets, categories, result, debtWalletIds] = await Promise.all([
     listWallets(client, { includeArchived: true }),
     listCategories(client, { includeArchived: true }),
     listTransactions(client, filters),
+    listDebtWalletIds(client),
   ]);
   const activeWallets = wallets.filter((w) => !w.archived_at);
   const activeCategories = categories.filter((c) => !c.archived_at);
@@ -53,7 +55,11 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
                 {t("transactions.exportCsv")}
               </a>
             </Button>
-            <TransactionActionsBar wallets={activeWallets} categories={activeCategories} today={today} />
+            <TransactionActionsBar
+              wallets={activeWallets.filter((w) => !debtWalletIds.includes(w.id))}
+              categories={activeCategories}
+              today={today}
+            />
           </>
         }
       />
@@ -66,6 +72,7 @@ export default async function TransactionsPage({ params, searchParams }: PagePro
             items={result.items}
             currency={preferences.currency}
             wallets={wallets}
+            debtWalletIds={debtWalletIds}
             categories={categories}
             today={today}
           />

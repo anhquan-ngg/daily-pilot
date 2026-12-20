@@ -43,10 +43,14 @@ export function TransactionForm({
   transaction,
   refundOf,
   onDone,
+  debtPurchase = false,
+  fixedDate = false,
 }: {
   wallets: WalletOption[];
   categories: CategoryOption[];
   today: string;
+  debtPurchase?: boolean;
+  fixedDate?: boolean;
   transaction?: TransactionListItem;
   refundOf?: RefundTarget;
   onDone?: () => void;
@@ -85,7 +89,8 @@ export function TransactionForm({
           <input type="hidden" name="refundOfId" value={refundOf.id} />
         </>
       ) : null}
-      {!isEdit && !isRefund ? (
+      {debtPurchase ? <input type="hidden" name="type" value="expense" /> : null}
+      {!isEdit && !isRefund && !debtPurchase ? (
         <div role="radiogroup" aria-label={t("common.type")} className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
           {(["expense", "income"] as const).map((value) => (
             <label
@@ -138,13 +143,17 @@ export function TransactionForm({
         </NativeSelect>
       </Field>
       <Field name="occurredOn" label={t("common.date")}>
-        <Input
-          id="occurredOn"
-          name="occurredOn"
-          type="date"
-          defaultValue={transaction?.occurred_on ?? today}
-          required
-        />
+        {debtPurchase || fixedDate ? (
+          <Input id="occurredOn" name="occurredOn" type="date" value={today} readOnly />
+        ) : (
+          <Input
+            id="occurredOn"
+            name="occurredOn"
+            type="date"
+            defaultValue={transaction?.occurred_on ?? today}
+            required
+          />
+        )}
       </Field>
       <Field name="description" label={t("common.description")}>
         <Input

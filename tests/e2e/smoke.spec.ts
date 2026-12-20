@@ -64,6 +64,8 @@ test("sign-in menus remain keyboard-visible with reduced motion on narrow screen
 test("protected routes redirect to login and keep the destination", async ({ page }) => {
   await page.goto("/en/wallets");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fwallets/);
+  await page.goto("/en/debts");
+  await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fdebts/);
 });
 
 test("exposes an installable manifest", async ({ request }) => {

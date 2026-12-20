@@ -17,6 +17,7 @@ import { getFinanceOverview, getTaskStats, getTimeBreakdown } from "@/modules/an
 import { EventRow } from "@/modules/calendar/components/event-chip";
 import { listEvents } from "@/modules/calendar/services/calendar-service";
 import { groupEventsByDay } from "@/modules/calendar/utils/grid";
+import { listDebts } from "@/modules/debt/services/debt-service";
 import { listTasks } from "@/modules/task/services/task-service";
 import { TaskList } from "@/modules/task/components/task-list";
 import { TransactionList } from "@/modules/transaction/components/transaction-list";
@@ -38,14 +39,23 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
     preferences.week_starts_on as 0 | 1 | 2 | 3 | 4 | 5 | 6,
   );
 
-  const [overview, timeBreakdown, taskStats, todayTasks, recent, events] = await Promise.all([
+  const [overview, timeBreakdown, taskStats, todayTasks, events] = await Promise.all([
     getFinanceOverview(client, range),
     getTimeBreakdown(client, range, tz),
     getTaskStats(client, today),
     listTasks(client, { view: "today" }, today),
-    listTransactions(client, { page: 1 }),
     listEvents(client, { from: today, to: today }, tz),
   ]);
+  const [recent, debts] = await Promise.all([listTransactions(client, { page: 1 }), listDebts(client)]);
+  const due = debts
+    .filter((debt) => !debt.archived_at && (Number(debt.next_due_amount) > 0 || Number(debt.overdue_amount) > 0))
+    .sort(
+      (a, b) =>
+        Number(b.overdue_amount) - Number(a.overdue_amount) ||
+        (a.next_due_date ?? "9999").localeCompare(b.next_due_date ?? "9999"),
+    )
+    .slice(0, 3);
+  const debtT = await getTranslations("debts");
   const todayEvents = groupEventsByDay(events, { from: today, to: today }, tz).get(today) ?? [];
 
   const name = profile?.display_name?.trim();
@@ -62,11 +72,11 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
       </div>
       <WeekStrip today={today} weekStartsOn={preferences.week_starts_on} />
 
-      <section aria-label={t("totalBalance")} className="space-y-4">
+      <section aria-label={t("netWorth")} className="space-y-4">
         <Card className="border-transparent bg-tint-amber text-tint-amber-foreground">
           <CardContent className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold">{t("totalBalance")}</h2>
+              <h2 className="text-base font-semibold">{t("netWorth")}</h2>
               <RangeFilter preset={preset} range={range} />
             </div>
             <Money
@@ -74,11 +84,19 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
               currency={preferences.currency}
               className="block text-[clamp(1.875rem,7vw,3rem)] leading-tight font-bold tracking-tight [overflow-wrap:anywhere]"
             />
-            <dl className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-              <dt>{t("spendableBalance")}</dt>
-              <dd className="min-w-0 font-semibold [overflow-wrap:anywhere]">
-                <Money amount={overview.spendableBalance} currency={preferences.currency} />
-              </dd>
+            <dl className="grid grid-cols-1 gap-3 text-sm @min-[32rem]/main:grid-cols-3">
+              {([
+                ["spendableBalance", overview.spendableBalance],
+                ["assets", overview.assets],
+                ["liabilities", overview.liabilities],
+              ] as const).map(([label, amount]) => (
+                <div key={label} className="min-w-0 space-y-1">
+                  <dt>{t(label)}</dt>
+                  <dd className="font-semibold [overflow-wrap:anywhere]">
+                    <Money amount={amount} currency={preferences.currency} />
+                  </dd>
+                </div>
+              ))}
             </dl>
           </CardContent>
         </Card>
@@ -96,6 +114,31 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
       </section>
 
       <FinancePanels overview={overview} currency={preferences.currency} />
+      {due.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{debtT("upcoming")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {due.map((debt) => (
+                <li key={debt.wallet_id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                  <Link href={`/debts/${debt.wallet_id}`} className="text-primary hover:underline">
+                    {debt.name}
+                  </Link>
+                  <span>
+                    {Number(debt.overdue_amount) > 0
+                      ? debtT("overdue")
+                      : debtT("nextDue", { date: debt.next_due_date ?? today })}
+                    {" · "}
+                    <Money amount={Number(debt.overdue_amount) || Number(debt.next_due_amount)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <section className="grid grid-cols-2 gap-3 @min-[48rem]/main:grid-cols-4 sm:gap-4">
         <StatCard
