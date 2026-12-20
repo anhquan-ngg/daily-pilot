@@ -23,20 +23,20 @@ export async function TransactionFiltersForm({
       : c.name;
 
   return (
-    <form method="get" className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="space-y-1.5">
+    <form method="get" className="grid grid-cols-1 gap-4 rounded-card border bg-card p-4 @min-[30rem]/main:grid-cols-2 @min-[48rem]/main:grid-cols-4">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-q">{t("transactions.keyword")}</Label>
-        <Input id="f-q" name="q" defaultValue={filters.q} maxLength={100} />
+        <Input className="h-10 md:h-9" id="f-q" name="q" defaultValue={filters.q} maxLength={100} />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-from">{t("common.from")}</Label>
-        <Input id="f-from" name="from" type="date" defaultValue={filters.from} />
+        <Input className="h-10 md:h-9" id="f-from" name="from" type="date" defaultValue={filters.from} />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-to">{t("common.to")}</Label>
-        <Input id="f-to" name="to" type="date" defaultValue={filters.to} />
+        <Input className="h-10 md:h-9" id="f-to" name="to" type="date" defaultValue={filters.to} />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-type">{t("common.type")}</Label>
         <NativeSelect id="f-type" name="type" defaultValue={filters.type ?? ""}>
           <option value="">{t("common.all")}</option>
@@ -47,7 +47,7 @@ export async function TransactionFiltersForm({
           ))}
         </NativeSelect>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-walletId">{t("transactions.wallet")}</Label>
         <NativeSelect id="f-walletId" name="walletId" defaultValue={filters.walletId ?? ""}>
           <option value="">{t("common.all")}</option>
@@ -58,7 +58,7 @@ export async function TransactionFiltersForm({
           ))}
         </NativeSelect>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-categoryId">{t("transactions.category")}</Label>
         <NativeSelect id="f-categoryId" name="categoryId" defaultValue={filters.categoryId ?? ""}>
           <option value="">{t("common.all")}</option>
@@ -69,9 +69,10 @@ export async function TransactionFiltersForm({
           ))}
         </NativeSelect>
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-minAmount">{t("transactions.minAmount")}</Label>
         <Input
+          className="h-10 md:h-9"
           id="f-minAmount"
           name="minAmount"
           inputMode="numeric"
@@ -79,9 +80,10 @@ export async function TransactionFiltersForm({
           defaultValue={filters.minAmount}
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <Label htmlFor="f-maxAmount">{t("transactions.maxAmount")}</Label>
         <Input
+          className="h-10 md:h-9"
           id="f-maxAmount"
           name="maxAmount"
           inputMode="numeric"
@@ -89,7 +91,7 @@ export async function TransactionFiltersForm({
           defaultValue={filters.maxAmount}
         />
       </div>
-      <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+      <div className="flex items-center gap-2 col-span-full">
         <Button type="submit">{t("common.filter")}</Button>
         <Button asChild variant="ghost">
           <Link href="/transactions">{t("common.reset")}</Link>

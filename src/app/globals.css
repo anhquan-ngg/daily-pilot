@@ -7,14 +7,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
+  --font-numeric: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-jakarta);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-action-foreground: var(--action-foreground);
-  --shadow-panel: var(--panel-shadow);
-  --shadow-auth: var(--auth-shadow);
+  --color-brand-ink: var(--brand-ink);
+  --color-chart-mark: var(--chart-mark);
+  --color-tint-rose: var(--tint-rose);
+  --color-tint-rose-foreground: var(--tint-rose-foreground);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-tint-lavender-foreground: var(--tint-lavender-foreground);
+  --color-tint-sand: var(--tint-sand);
+  --color-tint-sand-foreground: var(--tint-sand-foreground);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-amber-foreground: var(--tint-amber-foreground);
+  --color-overlay: var(--overlay);
+  --shadow-overlay: var(--overlay-shadow);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,48 +59,48 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-tile: 1rem;
+  --radius-card: var(--radius);
 }
 
 :root {
-  --background: #f5f5f8;
-  --foreground: #222c39;
+  --background: #f1eeea;
+  --foreground: #211b15;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #0066cc;
-  --primary-foreground: #ffffff;
+  --primary: #ffb82b;
+  --primary-foreground: #2a1d0a;
   --action: var(--primary);
-  --action-hover: #0055ad;
+  --action-hover: #f2a810;
   --action-foreground: var(--primary-foreground);
-  --success: #20704e;
+  --success: #52651b;
   --success-foreground: #ffffff;
-  --warning: #a9630d;
+  --warning: #795000;
   --warning-foreground: #ffffff;
-  --secondary: #eaf2fb;
-  --secondary-foreground: #154f8a;
-  --muted: #edf0f5;
-  --muted-foreground: #536175;
-  --accent: #e8f1fc;
-  --accent-foreground: #164f8a;
-  --destructive: #ba3542;
-  --border: #dbe2ec;
-  --input: #a4b1c2;
-  --ring: #0066cc;
-  --chart-1: #0066cc;
-  --chart-2: #20704e;
-  --chart-3: #147a88;
-  --chart-4: #a9630d;
-  --chart-5: #455a78;
-  --radius: 0.75rem;
-  --sidebar: var(--card);
+  --secondary: #f7e9c8;
+  --secondary-foreground: #4a3000;
+  --muted: #e9e4dd;
+  --muted-foreground: #61574d;
+  --accent: #fff1cf;
+  --accent-foreground: #4a3000;
+  --destructive: #a23927;
+  --border: #e2dcd3;
+  --input: #888074;
+  --ring: #211b15;
+  --overlay: rgb(33 27 21 / 42%);
+  --chart-1: #ffb82b;
+  --chart-2: #75463a;
+  --chart-3: #687c20;
+  --chart-4: #716a58;
+  --chart-5: #6b5d9a;
+  --radius: 1.5rem;
+  --sidebar: #ece7df;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--action);
   --sidebar-primary-foreground: var(--action-foreground);
@@ -97,40 +108,73 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --panel-shadow: 0 1px 3px rgb(20 44 74 / 5%), 0 2px 8px rgb(20 44 74 / 3%);
-  --auth-shadow: 0 20px 40px -20px rgb(20 44 74 / 32%), 0 4px 12px rgb(20 44 74 / 5%);
+  --overlay-shadow: 0 4px 16px rgb(33 27 21 / 10%);
+  --brand-ink: #795000;
+  --tint-rose: #f6d5ce;
+  --tint-rose-foreground: var(--foreground);
+  --tint-lavender: #ddd7fd;
+  --tint-lavender-foreground: var(--foreground);
+  --tint-sand: #ddd5c8;
+  --tint-sand-foreground: var(--foreground);
+  --tint-amber: #ffd470;
+  --tint-amber-foreground: var(--foreground);
+  --chart-1-foreground: #2a1d0a;
+  --chart-2-foreground: #ffffff;
+  --chart-3-foreground: #ffffff;
+  --chart-4-foreground: #ffffff;
+  --chart-5-foreground: #ffffff;
+  --chart-mark: #795000;
 }
 
 .dark {
-  --background: #131c2a;
-  --foreground: #eef3fb;
-  --card: #1a2636;
-  --primary: #9ccbff;
-  --primary-foreground: #131c2a;
-  --action: #225eaa;
-  --action-hover: #2b6cbb;
-  --action-foreground: #ffffff;
-  --success: #7cd8af;
-  --success-foreground: #142a23;
-  --warning: #f0bc71;
-  --warning-foreground: #2e2010;
-  --secondary: #23364e;
-  --secondary-foreground: #cee4ff;
-  --muted: #212f42;
-  --muted-foreground: #a6b5c9;
-  --accent: #233953;
-  --accent-foreground: #c2ddff;
-  --destructive: #ff9ba7;
-  --border: #304057;
-  --input: #607590;
-  --ring: #9ccbff;
-  --chart-1: #9ccbff;
-  --chart-2: #7cd8af;
-  --chart-3: #6fcedb;
-  --chart-4: #f0bc71;
-  --chart-5: #a6b5c9;
-  --panel-shadow: 0 1px 3px rgb(0 0 0 / 18%), 0 2px 8px rgb(0 0 0 / 10%);
-  --auth-shadow: 0 20px 40px -20px rgb(0 0 0 / 62%), 0 4px 12px rgb(0 0 0 / 16%);
+  --background: #171411;
+  --foreground: #f3eee6;
+  --card: #221e19;
+  --primary: #ffb82b;
+  --primary-foreground: #2a1d0a;
+  --action-hover: #ffca61;
+  --success: #c2d681;
+  --success-foreground: #22290e;
+  --warning: #f6bd64;
+  --warning-foreground: #2a1d0a;
+  --secondary: #453414;
+  --secondary-foreground: #ffe5af;
+  --muted: #302a23;
+  --muted-foreground: #c6bcb0;
+  --accent: #503a13;
+  --accent-foreground: #ffe5af;
+  --destructive: #ffab96;
+  --border: #3d352c;
+  --input: #8f8372;
+  --ring: #f3eee6;
+  --sidebar: #1c1814;
+  --overlay: rgb(14 10 7 / 66%);
+  --chart-1: #ffb82b;
+  --chart-2: #d68b76;
+  --chart-3: #b0c65c;
+  --chart-4: #b5a991;
+  --chart-5: #baace8;
+  --overlay-shadow: 0 4px 16px rgb(0 0 0 / 28%);
+  --brand-ink: #ffc95a;
+  --tint-rose: #4a2e2a;
+  --tint-rose-foreground: var(--foreground);
+  --tint-lavender: #34304f;
+  --tint-lavender-foreground: var(--foreground);
+  --tint-sand: #3a352c;
+  --tint-sand-foreground: var(--foreground);
+  --tint-amber: #5a4310;
+  --tint-amber-foreground: var(--foreground);
+  --chart-1-foreground: #2a1d0a;
+  --chart-2-foreground: #211b15;
+  --chart-3-foreground: #211b15;
+  --chart-4-foreground: #211b15;
+  --chart-5-foreground: #211b15;
+  --chart-mark: #ffc95a;
+}
+
+:is([data-slot^="dropdown-menu-"][role^="menuitem"], [data-slot="select-item"][role="option"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
 
 @layer components {
@@ -165,11 +209,11 @@
       }
 
       .native-select::picker(select) {
-        @apply mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-auth;
+        @apply mt-1.5 max-h-72 overflow-y-auto rounded-tile border border-border bg-popover p-1 text-popover-foreground shadow-overlay;
       }
 
       .native-select option {
-        @apply relative min-h-9 cursor-pointer rounded-lg bg-popover py-2 pr-9 pl-3 text-sm;
+        @apply relative min-h-9 cursor-pointer rounded-md bg-popover py-2 pr-9 pl-3 text-sm;
       }
 
       .native-select option:checked {
@@ -181,40 +225,19 @@
       }
 
       .native-select option::checkmark {
-        @apply absolute inset-e-3 text-primary;
+        @apply absolute inset-e-3 text-brand-ink;
       }
     }
-  }
-
-  .auth-page {
-    background-image: radial-gradient(
-      ellipse at 50% 0%,
-      color-mix(in srgb, var(--primary) 8%, transparent),
-      transparent 62%
-    );
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .auth-panel {
-      animation: auth-enter 240ms ease-out both;
-    }
-  }
-}
-
-@keyframes auth-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;

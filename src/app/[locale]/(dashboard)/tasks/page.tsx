@@ -66,7 +66,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[l
             className={cn(
               "rounded-md px-3 py-1.5 text-sm transition-colors",
               filters.view === view
-                ? "bg-primary text-primary-foreground"
+                ? "bg-accent font-semibold text-accent-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -74,7 +74,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[l
           </Link>
         ))}
       </div>
-      <form method="get" className="grid gap-3 sm:grid-cols-4">
+      <form method="get" className="grid grid-cols-1 items-end gap-3 @min-[26rem]/main:grid-cols-2 @min-[44rem]/main:grid-cols-4">
         <input type="hidden" name="view" value={filters.view} />
         <Input
           name="q"

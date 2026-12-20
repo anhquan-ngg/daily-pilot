@@ -71,7 +71,7 @@ export default async function WalletsPage({ params, searchParams }: PageProps<"/
       {wallets.length === 0 ? (
         <EmptyState icon={Wallet} message={filters.type ? t("common.noResults") : t("wallets.empty")} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 @min-[34rem]/main:grid-cols-2 @min-[56rem]/main:grid-cols-3">
           {wallets.map((wallet) => (
             <WalletCard key={wallet.id} wallet={wallet} />
           ))}

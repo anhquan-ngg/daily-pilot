@@ -1,9 +1,11 @@
-import { ArrowDownLeft, ArrowUpRight, Banknote, CalendarDays, Clock, ListChecks, TrendingUp, Wallet } from "lucide-react";
+import { CalendarDays, ListChecks, Wallet } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/money";
 import { PageHeader } from "@/components/shared/page-header";
 import { RangeFilter } from "@/components/shared/range-filter";
+import { WeekStrip } from "@/components/shared/week-strip";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
@@ -27,7 +29,7 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
   setRequestLocale(locale);
   const sp = await searchParams;
   const t = await getTranslations("dashboard");
-  const { client, preferences } = await getAppContext(locale);
+  const { client, preferences, profile } = await getAppContext(locale);
   const tz = preferences.timezone;
   const today = todayIn(tz);
   const { preset, range } = parseRange(
@@ -46,71 +48,84 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
   ]);
   const todayEvents = groupEventsByDay(events, { from: today, to: today }, tz).get(today) ?? [];
 
+  const name = profile?.display_name?.trim();
   return (
     <>
-      <PageHeader title={t("title")} actions={<RangeFilter preset={preset} range={range} />} />
+      <div className="flex min-w-0 items-center justify-between gap-4">
+        <PageHeader title={name ? t("greeting", { name }) : t("title")} className="min-w-0 border-0 pb-0 sm:pb-0" />
+        {name || profile?.avatar_url ? (
+          <Avatar aria-hidden size="lg" className="size-12 bg-card">
+            {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" referrerPolicy="no-referrer" /> : null}
+            <AvatarFallback>{name?.slice(0, 1).toLocaleUpperCase(locale)}</AvatarFallback>
+          </Avatar>
+        ) : null}
+      </div>
+      <WeekStrip today={today} weekStartsOn={preferences.week_starts_on} />
 
-      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard
-          label={t("totalBalance")}
-          icon={<Wallet aria-hidden className="size-4" />}
-          value={<Money amount={overview.totalBalance} currency={preferences.currency} />}
-        />
-        <StatCard
-          label={t("spendableBalance")}
-          icon={<Banknote aria-hidden className="size-4" />}
-          value={<Money amount={overview.spendableBalance} currency={preferences.currency} />}
-        />
-        <StatCard
-          label={t("income")}
-          tone="success"
-          icon={<ArrowDownLeft aria-hidden className="size-4" />}
-          value={<Money amount={overview.income} currency={preferences.currency} />}
-        />
-        <StatCard
-          label={t("expense")}
-          tone="danger"
-          icon={<ArrowUpRight aria-hidden className="size-4" />}
-          value={<Money amount={overview.expense} currency={preferences.currency} />}
-        />
-        <StatCard
-          label={t("netCashFlow")}
-          tone={overview.netCashFlow < 0 ? "danger" : overview.netCashFlow > 0 ? "success" : "default"}
-          icon={<TrendingUp aria-hidden className="size-4" />}
-          value={<Money amount={overview.netCashFlow} currency={preferences.currency} signed />}
-        />
+      <section aria-label={t("totalBalance")} className="space-y-4">
+        <Card className="border-transparent bg-tint-amber text-tint-amber-foreground">
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">{t("totalBalance")}</h2>
+              <RangeFilter preset={preset} range={range} />
+            </div>
+            <Money
+              amount={overview.totalBalance}
+              currency={preferences.currency}
+              className="block text-[clamp(1.875rem,7vw,3rem)] leading-tight font-bold tracking-tight [overflow-wrap:anywhere]"
+            />
+            <dl className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+              <dt>{t("spendableBalance")}</dt>
+              <dd className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+                <Money amount={overview.spendableBalance} currency={preferences.currency} />
+              </dd>
+            </dl>
+          </CardContent>
+        </Card>
+        <ul className="-mx-1 grid auto-cols-[minmax(10rem,44%)] grid-flow-col gap-3 overflow-x-auto px-1 pb-1 @min-[32rem]/main:auto-cols-fr sm:gap-4">
+          <li>
+            <StatCard label={t("income")} className="h-full border-transparent bg-tint-sand text-tint-sand-foreground" value={<Money amount={overview.income} currency={preferences.currency} />} />
+          </li>
+          <li>
+            <StatCard label={t("expense")} className="h-full border-transparent bg-tint-rose text-tint-rose-foreground" value={<Money amount={overview.expense} currency={preferences.currency} />} />
+          </li>
+          <li>
+            <StatCard label={t("netCashFlow")} className="h-full border-transparent bg-tint-lavender text-tint-lavender-foreground" value={<Money amount={overview.netCashFlow} currency={preferences.currency} signed />} />
+          </li>
+        </ul>
       </section>
 
       <FinancePanels overview={overview} currency={preferences.currency} />
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 @min-[48rem]/main:grid-cols-4 sm:gap-4">
         <StatCard
           label={t("overdueTasks")}
           tone={taskStats.overdue > 0 ? "danger" : "default"}
-          icon={<ListChecks aria-hidden className="size-4" />}
           value={taskStats.overdue}
         />
         <StatCard
           label={t("taskCompletion")}
-          icon={<ListChecks aria-hidden className="size-4" />}
           value={`${taskStats.completionRate}%`}
         />
         <StatCard
           label={t("focusTime")}
-          icon={<Clock aria-hidden className="size-4" />}
           value={<span className="font-mono">{formatDuration(timeBreakdown.totalSeconds)}</span>}
         />
         <StatCard
           label={t("todayEvents")}
-          icon={<CalendarDays aria-hidden className="size-4" />}
           value={todayEvents.length}
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @min-[54rem]/main:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>{t("todayTasks")}</CardTitle>
+            <div className="flex items-baseline justify-between gap-2">
+              <CardTitle>{t("todayTasks")}</CardTitle>
+              <Link href={{ pathname: "/tasks", query: { view: "today" } }} className="shrink-0 text-sm font-medium text-brand-ink hover:underline">
+                {t("viewAll")}
+              </Link>
+            </div>
           </CardHeader>
           <CardContent>
             {todayTasks.length === 0 ? (
@@ -122,7 +137,12 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>{t("todayEvents")}</CardTitle>
+            <div className="flex items-baseline justify-between gap-2">
+              <CardTitle>{t("todayEvents")}</CardTitle>
+              <Link href="/calendar" className="shrink-0 text-sm font-medium text-brand-ink hover:underline">
+                {t("viewAll")}
+              </Link>
+            </div>
           </CardHeader>
           <CardContent>
             {todayEvents.length === 0 ? (
@@ -138,11 +158,11 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="space-y-3">
+      <div className="grid grid-cols-1 gap-4 @min-[54rem]/main:grid-cols-2">
+        <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{t("recentTransactions")}</h2>
-            <Link href="/transactions" className="text-sm text-primary hover:underline">
+            <h2 className="text-base font-medium">{t("recentTransactions")}</h2>
+            <Link href="/transactions" className="text-sm text-brand-ink hover:underline">
               {t("viewAll")}
             </Link>
           </div>

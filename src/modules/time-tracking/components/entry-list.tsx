@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-delete";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { elapsedSeconds } from "../services/time-service";
 import type { TimeEntryListItem } from "../services/time-service";
@@ -18,17 +19,17 @@ export function EntryList({ entries, timeZone }: { entries: TimeEntryListItem[];
     timeZone,
   });
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y rounded-card border bg-card">
       {entries.map((entry) => (
         <li key={entry.id} className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">
-              {t(`time.categories.${entry.category}`)}
-              {entry.task ? ` · ${entry.task.title}` : ""}
+              <Badge className="bg-tint-sand text-tint-sand-foreground">{t(`time.categories.${entry.category}`)}</Badge>
+              {entry.task ? ` Â· ${entry.task.title}` : ""}
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {fmt.format(new Date(entry.started_at))}
-              {entry.description ? ` · ${entry.description}` : ""}
+              {entry.description ? ` Â· ${entry.description}` : ""}
             </p>
           </div>
           <span className="font-mono text-sm tabular-nums">{formatDuration(elapsedSeconds(entry, new Date()))}</span>

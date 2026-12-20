@@ -20,6 +20,11 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
     ),
     getTranslations({ locale, namespace: "common" }),
   ]);
+  const quickAdd = {
+    wallets: wallets.map(({ id, name }) => ({ id, name })),
+    categories: categories.map(({ id, name, kind, system_key }) => ({ id, name, kind, system_key })),
+    today,
+  };
   return (
     <div className="flex min-h-dvh">
       <a
@@ -36,19 +41,17 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
             email: profile?.email ?? user.email ?? "",
             avatarUrl: profile?.avatar_url ?? null,
           }}
-          wallets={wallets.map(({ id, name }) => ({ id, name }))}
-          categories={categories.map(({ id, name, kind, system_key }) => ({ id, name, kind, system_key }))}
-          today={today}
+          quickAdd={quickAdd}
           notifications={notifications}
         />
         <main
           id="main"
-          className="mx-auto w-full max-w-[96rem] flex-1 space-y-6 px-4 pt-5 pb-24 sm:px-6 sm:pt-8 md:pb-8 xl:px-8"
+          className="@container/main mx-auto w-full max-w-[90rem] flex-1 space-y-6 px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:space-y-8 sm:px-6 sm:pt-8 lg:pb-8 xl:px-8"
         >
           {children}
         </main>
       </div>
-      <BottomTabs />
+      <BottomTabs quickAdd={quickAdd} />
     </div>
   );
 }

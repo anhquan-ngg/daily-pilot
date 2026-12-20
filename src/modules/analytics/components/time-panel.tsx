@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { BreakdownList } from "@/components/charts/breakdown-list";
+import { PillBarChart } from "@/components/charts/pill-bar-chart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDuration } from "@/lib/utils/dates";
 import type { getTimeBreakdown } from "../services/analytics-service";
@@ -17,7 +17,7 @@ export async function TimePanel({ breakdown, title }: { breakdown: Breakdown; ti
         {breakdown.items.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{t("dashboard.noTime")}</p>
         ) : (
-          <BreakdownList
+          <PillBarChart
             items={breakdown.items.map((i) => ({
               key: i.category,
               label: t(`time.categories.${i.category}`),

@@ -39,6 +39,28 @@ test("login theme and language controls preserve the sign-in destination", async
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 });
 
+test("sign-in menus remain keyboard-visible with reduced motion on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/vi/login");
+  const theme = page.getByRole("button", { name: "Giao di\u1ec7n", exact: true });
+
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(theme).toBeFocused();
+  await expect(theme).not.toHaveCSS("box-shadow", "none");
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("animation-name", "none");
+  const bounds = await menu.boundingBox();
+  expect(bounds?.x).toBeGreaterThanOrEqual(0);
+  expect(bounds && bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  await page.keyboard.press("Escape");
+  await expect(theme).toBeFocused();
+});
+
 test("protected routes redirect to login and keep the destination", async ({ page }) => {
   await page.goto("/en/wallets");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fwallets/);

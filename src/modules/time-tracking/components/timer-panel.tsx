@@ -55,7 +55,7 @@ function RunningTimer({ running }: { running: Running }) {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <p className="text-sm text-muted-foreground">{t("time.running")}</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums" role="timer" aria-live="off">
+        <p className="font-mono text-4xl font-bold tabular-nums" role="timer" aria-live="off">
           {formatDuration(elapsed)}
         </p>
         <p className="mt-1 text-sm">
@@ -87,10 +87,10 @@ export function TimerPanel({
 }) {
   const t = useTranslations();
   return (
-    <Card>
+    <Card className={running ? "border-transparent bg-tint-sand text-tint-sand-foreground" : undefined}>
       <CardContent className="space-y-4">
         {pomodoro ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-4 py-2 text-xs text-muted-foreground tabular-nums">
             <span>
               {t("time.pomodoroSummary", {
                 focus: pomodoro.focusMinutes,
@@ -98,7 +98,7 @@ export function TimerPanel({
                 longBreak: pomodoro.longBreakMinutes,
               })}
             </span>
-            <Link href="/settings" className="font-medium text-primary hover:underline">
+            <Link href="/settings" className="font-medium text-brand-ink hover:underline">
               {t("nav.settings")}
             </Link>
           </div>

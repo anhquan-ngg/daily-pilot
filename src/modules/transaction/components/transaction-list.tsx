@@ -40,40 +40,46 @@ export function TransactionList({
   const t = useTranslations();
   const locale = useLocale();
 
+  const categoryLabel = (category: NonNullable<TransactionListItem["category"]>) => {
+    const key = category.system_key ? `transactions.categories.${category.system_key}` : "";
+    return key && t.has(key) ? t(key) : category.name;
+  };
+
   const title = (item: TransactionListItem) => {
     if (item.description) return item.description;
     if (item.type === "transfer_in" || item.type === "transfer_out") return t(`transactions.types.${item.type}`);
-    if (item.category) {
-      const key = item.category.system_key ? `transactions.categories.${item.category.system_key}` : "";
-      return key && t.has(key) ? t(key) : item.category.name;
-    }
-    return t("transactions.uncategorized");
+    return item.category ? categoryLabel(item.category) : t("transactions.uncategorized");
   };
 
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="@container/transactions divide-y rounded-card border bg-card">
       {items.map((item) => {
         const isTransfer = item.type === "transfer_in" || item.type === "transfer_out";
         const Icon = isTransfer ? ArrowLeftRight : item.signed_amount > 0 ? ArrowDownLeft : ArrowUpRight;
         const canEdit = !readOnly && wallets.length > 0 && (!isTransfer || item.transfer !== null);
         const canRefund = !readOnly && item.type === "expense" && wallets.length > 0 && today !== "";
         return (
-          <li key={item.id} className="flex items-center gap-3 px-4 py-3">
+          <li key={item.id} className={cn(
+            "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 px-3 py-3 sm:px-4",
+            readOnly
+              ? "@min-[28rem]/transactions:grid-cols-[auto_minmax(0,1fr)_minmax(0,45%)]"
+              : "@min-[36rem]/transactions:grid-cols-[auto_minmax(0,1fr)_minmax(0,36%)_auto]",
+          )}>
             <span
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-full",
+                "flex items-center justify-center self-start pt-0.5",
                 isTransfer
-                  ? "bg-primary/10 text-primary"
+                  ? "text-muted-foreground"
                   : item.signed_amount > 0
-                    ? "bg-success/15 text-success"
-                    : "bg-destructive/10 text-destructive",
+                    ? "text-success"
+                    : "text-destructive",
               )}
             >
               <Icon aria-hidden className="size-4" />
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-medium">{title(item)}</p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{title(item)}</p>
                 {item.refund_of_id ? (
                   <Badge variant="secondary" className="shrink-0">
                     {t("transactions.refundBadge")}
@@ -81,20 +87,28 @@ export function TransactionList({
                 ) : null}
               </div>
               <p className="truncate text-xs text-muted-foreground">
-                {formatDay(item.occurred_on, locale)} · {item.wallet?.name}
+                {formatDay(item.occurred_on, locale)} Â· {item.wallet?.name}
               </p>
+              {item.category && item.description ? (
+                <Badge className="mt-1 max-w-full bg-tint-sand text-tint-sand-foreground">
+                  <span className="truncate">{categoryLabel(item.category)}</span>
+                </Badge>
+              ) : null}
             </div>
             <Money
               amount={item.signed_amount}
               currency={currency}
               signed
               className={cn(
-                "text-sm font-semibold",
+                "col-start-2 min-w-0 text-sm font-semibold [overflow-wrap:anywhere]",
+                readOnly
+                  ? "@min-[28rem]/transactions:col-start-auto @min-[28rem]/transactions:text-right"
+                  : "@min-[36rem]/transactions:col-start-auto @min-[36rem]/transactions:text-right",
                 !isTransfer && (item.signed_amount > 0 ? "text-success" : "text-foreground"),
               )}
             />
             {readOnly ? null : (
-              <div className="flex items-center gap-0.5">
+              <div className="col-start-2 flex flex-wrap items-center justify-end gap-0.5 @min-[36rem]/transactions:col-start-auto">
                 {canRefund ? (
                   <FormDialog
                     trigger={

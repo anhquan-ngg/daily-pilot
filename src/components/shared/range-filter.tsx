@@ -18,7 +18,7 @@ export function RangeFilter({ preset, range }: { preset: RangePreset; range: Dat
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex rounded-lg border bg-card p-0.5" role="group">
+      <div className="inline-flex flex-wrap rounded-tile border bg-card p-0.5" role="group">
         {PRESETS.map((value) => (
           <Link
             key={value}
@@ -26,8 +26,8 @@ export function RangeFilter({ preset, range }: { preset: RangePreset; range: Dat
             aria-current={preset === value ? "true" : undefined}
             onClick={() => setCustom(false)}
             className={cn(
-              "rounded-md px-2.5 py-1 text-sm transition-colors",
-              preset === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              "rounded-full px-2.5 py-1 text-sm motion-safe:transition-colors",
+              preset === value ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {t(value)}
@@ -38,9 +38,9 @@ export function RangeFilter({ preset, range }: { preset: RangePreset; range: Dat
           aria-pressed={custom || preset === "custom"}
           onClick={() => setCustom((v) => !v)}
           className={cn(
-            "rounded-md px-2.5 py-1 text-sm transition-colors",
+            "rounded-full px-2.5 py-1 text-sm motion-safe:transition-colors",
             custom || preset === "custom"
-              ? "bg-primary text-primary-foreground"
+              ? "bg-accent font-semibold text-accent-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

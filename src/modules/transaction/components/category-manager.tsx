@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { defaultRecordColor } from "@/config/colors";
 import type { CategoryRow } from "@/types/database";
 import { archiveCategoryAction, createCategoryAction, updateCategoryAction } from "../actions";
 import { CATEGORY_KINDS } from "../schemas/category";
@@ -47,7 +48,7 @@ function CategoryForm({ category, onDone }: { category?: CategoryRow; onDone?: (
           id="color"
           name="color"
           type="color"
-          defaultValue={category?.color ?? "#2563eb"}
+          defaultValue={category?.color ?? defaultRecordColor}
           className="h-10 w-20 p-1"
         />
       </Field>
@@ -94,7 +95,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
             <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {t(`transactions.types.${kind}`)}
             </h3>
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y rounded-card border bg-card">
               {list.map((cat) => {
                 const isDefault = cat.system_key !== null;
                 const archived = cat.archived_at !== null;

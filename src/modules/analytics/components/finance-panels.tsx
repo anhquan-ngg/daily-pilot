@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { BreakdownList } from "@/components/charts/breakdown-list";
+import { PillBarChart } from "@/components/charts/pill-bar-chart";
 import { CashFlowChart } from "@/components/charts/cash-flow-chart";
 import { Money } from "@/components/shared/money";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,7 @@ export async function FinancePanels({ overview, currency }: { overview: Overview
       ? t(`transactions.categories.${c.systemKey}`)
       : (c.name ?? t("transactions.uncategorized"));
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 @min-[54rem]/main:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>{t("dashboard.cashFlow")}</CardTitle>
@@ -31,7 +31,7 @@ export async function FinancePanels({ overview, currency }: { overview: Overview
           {overview.spendingByCategory.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">{t("dashboard.noSpending")}</p>
           ) : (
-            <BreakdownList
+            <PillBarChart
               items={overview.spendingByCategory.map((c) => ({
                 key: c.categoryId ?? "none",
                 label: categoryLabel(c),

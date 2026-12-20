@@ -44,6 +44,17 @@ or browse authenticated pages.
 | `pnpm db:reset` | Recreate the local database from migrations |
 | `pnpm db:types` | Generate types to `src/types/database.generated.ts` (diff against `database.ts`) |
 
+## UI theme checks
+
+Use the semantic tokens in `src/app/globals.css` for both Soft Rounded themes. Use `action` for amber fills with
+ink text and `brand-ink` for links, icons, or borders that must contrast with a light surface. Keep viewport and
+manifest colors in `src/config/colors.ts` in sync with those tokens. Plus Jakarta Sans handles UI text; Geist handles
+aligned money figures. Cards use a 24px radius and do not cast shadows.
+
+Check both locales at 320, 390, 768, 1024 and 1366px. Check long titles and VND values, dense filters, and short dialogs. On narrow screens, only the weekly calendar and intentional card rails should scroll sideways, not the page. Dashboard grids use the available content width so the sidebar does not squeeze cards and filters.
+
+Below 1024px, use the menu and bottom navigation with the 56px Quick Add action. At 1024px and above, use the sidebar and the 32px topbar action. Check both triggers open the same workflow and restore focus when dismissed. Smoke checks run without Docker; authenticated tests require the local account below.
+
 ## Troubleshooting
 
 - *"Invalid or missing environment variables"*: copy `.env.example` to `.env.local`.

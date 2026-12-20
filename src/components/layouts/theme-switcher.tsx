@@ -32,7 +32,7 @@ export function ThemeSwitcher({ onLogin = false }: { onLogin?: boolean }) {
           variant="ghost"
           size="icon"
           aria-label={t("nav.theme")}
-          className={onLogin ? "size-11 rounded-full border-border bg-card shadow-panel" : undefined}
+          className={onLogin ? "size-11 border-input bg-card" : "bg-card"}
         >
           <Icon className="size-4" />
         </Button>

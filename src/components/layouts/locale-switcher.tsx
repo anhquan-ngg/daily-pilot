@@ -27,7 +27,7 @@ export function LocaleSwitcher({ loginSearch }: { loginSearch?: { next?: string;
           variant="ghost"
           size="icon"
           aria-label={t("language")}
-          className={loginSearch && "h-11 w-auto gap-2 rounded-full border-border bg-card px-4 shadow-panel"}
+          className={loginSearch ? "h-11 w-auto gap-2 border-input bg-card px-4" : "bg-card"}
         >
           <Languages className="size-4" />
           {loginSearch ? (

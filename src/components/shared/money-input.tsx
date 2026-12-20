@@ -63,7 +63,7 @@ export function MoneyInput({
       autoComplete="off"
       placeholder="0"
       required={required}
-      className="tabular-nums"
+      className="font-numeric tabular-nums"
       defaultValue={defaultValue == null ? undefined : formatAmount(String(defaultValue), allowNegative)}
       onChange={(event) => formatEdit(event, allowNegative)}
       pattern={allowNegative ? "-?[0-9][0-9.,\\s]*" : "[0-9][0-9.,\\s]*"}

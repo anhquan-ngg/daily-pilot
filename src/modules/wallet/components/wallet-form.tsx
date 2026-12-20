@@ -6,6 +6,7 @@ import { Field } from "@/components/shared/field";
 import { MoneyInput } from "@/components/shared/money-input";
 import { NativeSelect } from "@/components/shared/native-select";
 import { Input } from "@/components/ui/input";
+import { defaultRecordColor } from "@/config/colors";
 import type { WalletRow } from "@/types/database";
 import { createWalletAction, updateWalletAction } from "../actions";
 import { WALLET_TYPES } from "../schemas/wallet";
@@ -41,7 +42,7 @@ export function WalletForm({ wallet, onDone }: { wallet?: WalletRow; onDone?: ()
           id="color"
           name="color"
           type="color"
-          defaultValue={wallet?.color ?? "#2563eb"}
+          defaultValue={wallet?.color ?? defaultRecordColor}
           className="h-10 w-20 p-1"
         />
       </Field>
