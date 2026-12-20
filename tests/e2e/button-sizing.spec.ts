@@ -5,7 +5,7 @@ skipWithoutLocalAccount();
 
 const buttonHeight = "32px";
 
-test("calendar navigation and Quick Add match standard action sizes", async ({ page, baseURL, isMobile }) => {
+test("calendar navigation and responsive Quick Add use their intended sizes", async ({ page, baseURL, isMobile }) => {
   await signIn(page, baseURL!);
   await page.goto("/vi/calendar?view=month&date=2027-01-09");
 
@@ -18,10 +18,16 @@ test("calendar navigation and Quick Add match standard action sizes", async ({ p
   }
 
   const topbar = page.getByRole("banner");
-  const quickAdd = topbar.getByRole("button", { name: "Thêm nhanh", exact: true });
-  await expect(quickAdd).toHaveCSS("height", buttonHeight);
-  if (isMobile) await expect(quickAdd).toHaveCSS("width", buttonHeight);
-  else await expect(quickAdd.getByText("Thêm nhanh")).toBeVisible();
+  const quickAdd = page.getByRole("button", { name: "Th\u00eam nhanh", exact: true });
+  await expect(quickAdd).toHaveCount(1);
+  await expect(quickAdd).toHaveCSS("height", isMobile ? "56px" : buttonHeight);
+  if (isMobile) {
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Th\u00eam nhanh" })).toBeVisible();
+    await expect(quickAdd).toHaveCSS("width", "56px");
+  } else {
+    await expect(topbar.getByRole("button", { name: "Th\u00eam nhanh", exact: true })).toBeVisible();
+    await expect(quickAdd.getByText("Th\u00eam nhanh")).toBeVisible();
+  }
   for (const name of ["Thông báo", "Ngôn ngữ", "Giao diện", "Hồ sơ"]) {
     const control = topbar.getByRole("button", { name, exact: true });
     await expect(control).toHaveCSS("height", buttonHeight);
@@ -39,6 +45,43 @@ test("calendar navigation and Quick Add match standard action sizes", async ({ p
   if (!todayHref) throw new Error("Today link is missing its destination");
   await today.click();
   await expect(page).toHaveURL(new URL(todayHref, page.url()).href);
+});
+
+test("tablet navigation keeps the content full-width until the desktop breakpoint", async ({ page, baseURL }) => {
+  await signIn(page, baseURL!);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/en");
+  const bottomNav = page.getByRole("navigation", { name: "Primary" });
+  await expect(bottomNav.getByRole("button", { name: "Quick add" })).toBeVisible();
+  await expect(page.getByRole("complementary")).toBeHidden();
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(bottomNav).toBeHidden();
+  await expect(page.getByRole("complementary")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Quick add" })).toBeVisible();
+});
+
+test("week view scrolls within the calendar on a narrow screen", async ({ page, baseURL }) => {
+  await signIn(page, baseURL!);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/en/calendar?view=week");
+  const week = page.getByRole("region", { name: "Week", exact: true });
+  await expect(week).toBeVisible();
+  await expect.poll(() => week.evaluate((grid) => grid.scrollWidth > grid.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("overview week links open the corresponding calendar day", async ({ page, baseURL }) => {
+  await signIn(page, baseURL!);
+  await page.goto("/en");
+  const strip = page.getByRole("navigation", { name: "Calendar", exact: true });
+  await expect(strip.getByRole("link")).toHaveCount(7);
+  const today = strip.locator('[aria-current="date"]');
+  await expect(today).toHaveAttribute("href", /\/calendar\?view=day&date=\d{4}-\d{2}-\d{2}$/);
+  const target = await today.getAttribute("href");
+  if (!target) throw new Error("Today link is missing its destination");
+  await today.click();
+  await expect(page).toHaveURL(new URL(target, page.url()).href);
 });
 
 test("page actions and inline filters use a consistent height within each group", async ({

@@ -31,8 +31,8 @@ export function GoogleSignInButton({ label, next }: { label: string; next?: stri
     <div className="space-y-2">
       <Button
         type="button"
-        className="h-11 w-full gap-2 rounded-full px-5"
-        size="lg"
+        size="xl"
+        className="w-full"
         onClick={signIn}
         disabled={loading}
         aria-busy={loading}

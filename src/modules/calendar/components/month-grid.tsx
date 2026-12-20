@@ -33,7 +33,7 @@ export function MonthGrid({
 
   return (
     <>
-      <div ref={gridRef} tabIndex={-1} aria-describedby={hintId} className="overflow-hidden rounded-xl border bg-card">
+      <div ref={gridRef} tabIndex={-1} aria-describedby={hintId} className="overflow-hidden rounded-card border bg-card">
         <div className="grid grid-cols-7 border-b bg-muted/50 text-center text-xs font-medium text-muted-foreground">
           {days.slice(0, 7).map((d) => (
             <div key={d} className="py-2">
@@ -67,7 +67,7 @@ export function MonthGrid({
                 />
                 <span
                   className={cn(
-                    "pointer-events-none relative inline-flex size-6 items-center justify-center rounded-full",
+                    "pointer-events-none relative inline-flex size-6 items-center justify-center rounded-full tabular-nums",
                     d === today && "bg-primary text-primary-foreground",
                   )}
                 >
@@ -82,12 +82,12 @@ export function MonthGrid({
                         aria-describedby={hintId}
                         aria-busy={pending.has(e.id) || undefined}
                         className={cn(
-                          "pointer-events-auto block w-full cursor-grab touch-manipulation truncate rounded bg-primary/10 px-1 text-left text-primary select-none [-webkit-touch-callout:none] hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                          active?.eventId === e.id && "cursor-grabbing bg-primary text-primary-foreground shadow-md",
+                          "pointer-events-auto block w-full cursor-grab touch-manipulation truncate rounded-full bg-secondary px-1 text-left text-secondary-foreground select-none [-webkit-touch-callout:none] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          active?.eventId === e.id && "cursor-grabbing bg-primary text-primary-foreground ring-2 ring-ring",
                           pending.has(e.id) && "cursor-progress opacity-60",
                         )}
                       >
-                        {e.all_day ? null : <span className="mr-1 tabular-nums opacity-80">{formatStart(e)}</span>}
+                        {e.all_day ? null : <span className="mr-1 tabular-nums">{formatStart(e)}</span>}
                         {e.title}
                       </button>
                     </li>
@@ -98,7 +98,7 @@ export function MonthGrid({
                 </ul>
                 {list.length > 0 ? (
                   <span
-                    className="pointer-events-none relative mt-1 block size-1.5 rounded-full bg-primary sm:hidden"
+                    className="pointer-events-none relative mt-1 block size-1.5 rounded-full bg-brand-ink sm:hidden"
                     aria-label={String(list.length)}
                   />
                 ) : null}

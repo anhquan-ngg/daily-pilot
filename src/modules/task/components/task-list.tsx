@@ -15,7 +15,7 @@ import { TaskForm } from "./task-forms";
 
 const PRIORITY_STYLE: Record<string, string> = {
   low: "bg-muted text-muted-foreground",
-  medium: "bg-primary/10 text-primary",
+  medium: "bg-tint-sand text-tint-sand-foreground",
   high: "bg-warning/20 text-foreground",
   urgent: "bg-destructive/15 text-destructive",
 };
@@ -52,7 +52,7 @@ export function TaskList({
   };
 
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y rounded-card border bg-card">
       {tasks.map((task) => {
         const done = task.status === "completed";
         const overdue = !done && task.status !== "cancelled" && task.due_on !== null && task.due_on < today;
@@ -83,10 +83,10 @@ export function TaskList({
                   {t(`priorities.${task.priority}`)}
                 </Badge>
                 {task.status === "in_progress" ? <Badge variant="outline">{t("statuses.in_progress")}</Badge> : null}
-                {task.project ? <span>{task.project.name}</span> : null}
+                {task.project ? <Badge className="max-w-full bg-tint-lavender text-tint-lavender-foreground"><span className="truncate">{task.project.name}</span></Badge> : null}
                 {task.due_on ? (
                   <span className={cn(overdue && "font-medium text-destructive")}>
-                    {overdue ? `${t("overdue")} · ` : ""}
+                    {overdue ? `${t("overdue")} Â· ` : ""}
                     {formatDue(task.due_on)}
                   </span>
                 ) : null}

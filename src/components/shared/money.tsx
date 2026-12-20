@@ -19,7 +19,7 @@ export function Money({
   const text = formatMoney(Math.abs(amount), locale, currency);
   const sign = amount < 0 ? "-" : signed && amount > 0 ? "+" : "";
   return (
-    <span className={cn("tabular-nums", className)}>
+    <span className={cn("font-numeric tabular-nums", className)}>
       {sign}
       {text}
     </span>

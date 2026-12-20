@@ -30,7 +30,7 @@ export function NotificationMenu({ notifications }: { notifications: Notificatio
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("notifications")} className="relative">
+        <Button variant="ghost" size="icon" aria-label={t("notifications")} className="relative bg-card">
           <Bell className="size-4" />
           {total > 0 ? (
             <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
@@ -52,7 +52,7 @@ export function NotificationMenu({ notifications }: { notifications: Notificatio
                 <Link href={item.href}>
                   <Icon
                     aria-hidden
-                    className={item.kind === "overdue_tasks" ? "size-4 text-destructive" : "size-4 text-primary"}
+                    className={item.kind === "overdue_tasks" ? "size-4 text-destructive" : "size-4 text-brand-ink"}
                   />
                   <span>{t(`notificationItems.${item.kind}`, { count: item.count })}</span>
                 </Link>

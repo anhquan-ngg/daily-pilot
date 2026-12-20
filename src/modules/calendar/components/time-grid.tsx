@@ -48,6 +48,7 @@ export function TimeGrid({
   const segmentsByDay = new Map(days.map((day) => [day, layoutDay(shown, day, timeZone, MIN_EVENT_PX / MINUTE_PX)]));
   const columns = { gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` };
   const isWeek = days.length > 1;
+  const weekWidth = isWeek ? "min-w-[42rem]" : undefined;
   const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
   // Open on the earliest event of the visible days, or the start of a typical working day.
@@ -66,8 +67,15 @@ export function TimeGrid({
 
   return (
     <>
-      <div ref={gridRef} tabIndex={-1} aria-describedby={hintId} className="overflow-hidden rounded-xl border bg-card">
-        <div className={cn("grid border-b bg-muted/50 text-xs", GUTTER)} style={columns}>
+      <div
+        ref={gridRef}
+        tabIndex={isWeek ? 0 : -1}
+        role={isWeek ? "region" : undefined}
+        aria-label={isWeek ? t("week") : undefined}
+        aria-describedby={hintId}
+        className="overflow-x-auto rounded-card border bg-card"
+      >
+        <div className={cn("grid border-b bg-muted/50 text-xs tabular-nums", GUTTER, weekWidth)} style={columns}>
           <div />
           {days.map((day) => {
             const label = (
@@ -101,7 +109,7 @@ export function TimeGrid({
           })}
         </div>
 
-        <div className={cn("grid border-b", GUTTER)} style={columns}>
+        <div className={cn("grid border-b", GUTTER, weekWidth)} style={columns}>
           <div className="flex items-start justify-end px-1.5 py-1.5 text-[11px] text-muted-foreground">
             {t("allDay")}
           </div>
@@ -122,8 +130,8 @@ export function TimeGrid({
                     aria-describedby={hintId}
                     aria-busy={pending.has(event.id) || undefined}
                     className={cn(
-                      "block w-full cursor-grab touch-manipulation truncate rounded bg-primary/10 px-1.5 py-0.5 text-left text-xs text-primary select-none [-webkit-touch-callout:none] hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      active?.eventId === event.id && "cursor-grabbing bg-primary text-primary-foreground shadow-md",
+                      "block w-full cursor-grab touch-manipulation truncate rounded-full bg-secondary px-1.5 py-0.5 text-left text-xs text-secondary-foreground select-none [-webkit-touch-callout:none] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      active?.eventId === event.id && "cursor-grabbing bg-primary text-primary-foreground ring-2 ring-ring",
                       pending.has(event.id) && "cursor-progress opacity-60",
                     )}
                   >
@@ -137,7 +145,7 @@ export function TimeGrid({
 
         <div
           ref={scrollRef}
-          className="relative max-h-[65dvh] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+          className={cn("relative max-h-[65dvh] overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]", weekWidth)}
         >
           <div className="relative grid" style={{ ...columns, height: DAY_MINUTES * MINUTE_PX }}>
             <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -178,10 +186,10 @@ export function TimeGrid({
                         aria-describedby={hintId}
                         aria-busy={busy || undefined}
                         className={cn(
-                          "absolute cursor-grab touch-manipulation overflow-hidden rounded-md border-l-[3px] border-primary bg-accent px-1.5 py-0.5 text-left text-xs text-accent-foreground select-none [-webkit-touch-callout:none] hover:brightness-95 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          "absolute cursor-grab touch-manipulation overflow-hidden rounded-md border-l-[3px] border-brand-ink bg-accent px-1.5 py-0.5 text-left text-xs text-accent-foreground select-none [-webkit-touch-callout:none] hover:brightness-95 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                           !segment.isStart && "rounded-t-none",
                           !segment.isEnd && "rounded-b-none",
-                          dragging && "z-20 cursor-grabbing shadow-lg ring-2 ring-ring",
+                          dragging && "z-20 cursor-grabbing ring-2 ring-ring",
                           busy && "cursor-progress opacity-60",
                         )}
                         style={{
@@ -193,7 +201,7 @@ export function TimeGrid({
                       >
                         <span className="block truncate font-medium">{event.title}</span>
                         {height >= 36 ? (
-                          <span className="block truncate opacity-80 tabular-nums">{formatTime(event)}</span>
+                          <span className="block truncate tabular-nums">{formatTime(event)}</span>
                         ) : null}
                         {segment.isEnd ? (
                           <span

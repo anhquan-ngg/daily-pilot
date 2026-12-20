@@ -92,6 +92,7 @@
     "custom": "Tùy chọn"
   },
   "dashboard": {
+    "greeting": "Chào {name}",
     "title": "Tổng quan",
     "totalBalance": "Tổng số dư",
     "netWorth": "Tài sản ròng",

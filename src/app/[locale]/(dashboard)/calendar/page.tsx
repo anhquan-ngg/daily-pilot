@@ -70,8 +70,8 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
           </FormDialog>
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-2">
           <Button asChild variant="outline" size="icon" aria-label={tc("previous")}>
             <Link href={nav(shiftDate(date, view, -1))}>
               <ChevronLeft className="size-4" />
@@ -85,7 +85,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
               <ChevronRight className="size-4" />
             </Link>
           </Button>
-          <h2 className="ml-2 text-lg font-semibold capitalize">{title}</h2>
+          <h2 className="basis-full text-base font-medium capitalize @min-[36rem]/main:ml-2 @min-[36rem]/main:basis-auto tabular-nums">{title}</h2>
         </div>
         <div className="inline-flex rounded-lg border bg-card p-0.5" role="group">
           {VIEWS.map((v) => (
@@ -94,8 +94,8 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
               href={nav(date, v)}
               aria-current={view === v ? "true" : undefined}
               className={cn(
-                "rounded-md px-3 py-1 text-sm",
-                view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                "min-h-8 rounded-md px-3 py-1.5 text-sm",
+                view === v ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t(v)}

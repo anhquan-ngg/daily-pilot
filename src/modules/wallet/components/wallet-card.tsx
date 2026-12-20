@@ -38,11 +38,11 @@ export function WalletCard({ wallet, interest }: { wallet: WalletWithBalance; in
         </div>
         <div>
           <p className="text-xs text-muted-foreground">{t("wallets.balance")}</p>
-          <Money amount={wallet.balance} currency={wallet.currency} className="text-2xl font-semibold" />
+          <Money amount={wallet.balance} currency={wallet.currency} className="block text-xl font-semibold [overflow-wrap:anywhere] sm:text-2xl" />
         </div>
         {wallet.description ? <p className="truncate text-sm text-muted-foreground">{wallet.description}</p> : null}
         {interest}
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <FormDialog
             trigger={
               <Button variant="ghost" size="sm">

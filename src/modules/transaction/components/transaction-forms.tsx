@@ -97,7 +97,7 @@ export function TransactionForm({
               key={value}
               className={cn(
                 "cursor-pointer rounded-md px-3 py-2 text-center text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-                type === value ? "bg-background shadow-sm" : "text-muted-foreground",
+                type === value ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
               )}
             >
               <input

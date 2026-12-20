@@ -14,9 +14,9 @@ async function LoginContent({ locale, errorParam, next }: { locale: string; erro
   if (user) redirect(`/${locale}`);
   const t = await getTranslations({ locale, namespace: "auth" });
   return (
-    <CardContent className="space-y-4 px-5 sm:px-8">
+    <CardContent className="space-y-4 px-6 sm:px-8">
       {errorParam ? (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-md bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {t("error")}
         </p>
       ) : null}
@@ -38,28 +38,26 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   const next = typeof sp.next === "string" ? sp.next : undefined;
 
   return (
-    <div className="auth-page grid min-h-dvh grid-rows-[auto_1fr]">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr]">
       <header className="flex justify-end gap-2 px-4 py-4 sm:px-8">
         <LocaleSwitcher loginSearch={{ next, error: errorParam }} />
         <ThemeSwitcher onLogin />
       </header>
-      <main className="grid place-items-center px-4 pt-6 pb-16 sm:pb-24">
-        <div className="auth-panel w-full max-w-md space-y-6">
-          <div className="flex items-center justify-center gap-3 text-primary">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-action text-action-foreground shadow-panel sm:size-12">
-              <Compass aria-hidden className="size-6" />
-            </span>
-            <span className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{common("appName")}</span>
+      <main className="grid place-items-center px-4 pt-4 pb-16 sm:pb-24">
+        <div className="w-full max-w-sm space-y-4">
+          <div className="flex items-center gap-2 px-1">
+            <Compass aria-hidden className="size-5 text-brand-ink" />
+            <span className="font-heading text-lg font-semibold tracking-tight">{common("appName")}</span>
           </div>
-          <Card className="gap-6 border py-6 shadow-auth ring-0 sm:py-8">
-            <CardHeader className="gap-2 px-5 sm:px-8">
-              <h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <Card className="gap-6 py-6 sm:py-8">
+            <CardHeader className="gap-2 px-6 sm:px-8">
+              <h1 className="font-heading text-2xl leading-tight font-medium tracking-tight">{t("title")}</h1>
               <CardDescription className="leading-relaxed">{t("subtitle")}</CardDescription>
             </CardHeader>
             <Suspense
               fallback={
-                <CardContent className="h-24 px-5 sm:px-8">
-                  <Skeleton className="h-11 w-full rounded-full" />
+                <CardContent className="h-24 px-6 sm:px-8">
+                  <Skeleton className="h-12 w-full rounded-full" />
                 </CardContent>
               }
             >

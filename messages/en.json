@@ -103,6 +103,7 @@
     "custom": "Custom"
   },
   "dashboard": {
+    "greeting": "Hi, {name}",
     "title": "Overview",
     "totalBalance": "Total balance",
     "netWorth": "Net worth",

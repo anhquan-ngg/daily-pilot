@@ -34,7 +34,7 @@ export default async function InsightsPage({ params, searchParams }: PageProps<"
       <h2 className="text-lg font-semibold">{t("finance")}</h2>
       <FinancePanels overview={overview} currency={preferences.currency} />
       <h2 className="text-lg font-semibold">{t("productivity")}</h2>
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 @min-[32rem]/main:grid-cols-3">
         <StatCard label={t("tasksOpen")} value={tasks.todo + tasks.inProgress} />
         <StatCard label={t("tasksCompleted")} value={tasks.completed} />
         <StatCard label={t("completionRate")} value={`${tasks.completionRate}%`} />

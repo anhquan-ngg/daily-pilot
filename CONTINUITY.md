@@ -1,6 +1,6 @@
 # Continuity
 
-Last updated: 2026-12-16
+Last updated: 2026-12-20
 
 ## Current objective
 
@@ -80,6 +80,24 @@ Phases 0-3 implemented. **Next: verify against a real Supabase stack (Phase 1-3 
 - The finance worker queues failed owners in `finance_job_retries` and retries them first on the next run. `finance_details` assets and liabilities cover VND wallets only.
 - Debt detail repayments are paged (20 per page) with reversal state looked up by original ID; asset interest history loads reversals that fall outside its 500-row window. Existing `pay_later` wallets can be renamed through `WalletForm` without allowing new `pay_later` wallets.
 - Migrations were edited in place because this PR is unmerged and unreleased. Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (247 passed), `pnpm build` and `git diff --check`; local Supabase and E2E were not run.
+## Zen interface refresh (2026-12-18)
+
+- Replaced the cool palette with warm paper, stone and sage tokens plus a charcoal dark mode. Shared cards, controls, navigation and overlays use flatter surfaces, smaller radii and higher-contrast keyboard focus. Kept the Geist fonts, existing workflows and translations.
+- Simplified sign-in, highlighted total balance on the overview, and updated financial charts, calendar states, transaction rows and the timer. Charts now show a localized income/expense legend.
+- Verified lint (excluding the unrelated nested worktree), typecheck, 178 unit/integration tests, the production build, and 16 desktop/mobile Playwright smoke checks. Synthetic fixtures covered all eight signed-in screens, populated charts, and calendar/Quick Add sizing and focus. The 16 Playwright cases requiring local Supabase credentials were skipped because the local stack was unavailable.
+
+## Soft Rounded interface refresh (2026-12-18)
+
+- Replaced sage with cream, amber and earthy chart colors in both themes. Soft card and pill shapes, Plus Jakarta Sans UI text and Geist numeric text follow the new visual reference without reusing its artwork or content.
+- Overview now has a localized greeting, timezone-aware calendar week links, a balance hero and pastel summary cards. Spending and time use proportional vertical bars, with the horizontal list retained for narrow containers or larger data sets. Percent labels move beneath small bars rather than exaggerating their height.
+- Quick Add intentionally moves from the 32px topbar control to a 56px centered mobile action. The sizing spec still checks the desktop action and now checks the mobile placement, hit area and focus return. Other compact-control sizes stay unchanged.
+- Verified lint (excluding the unrelated nested worktree), typecheck, 178 unit/integration tests, the production build and 16 Playwright smoke checks. Checked 96 text, control and chart contrast pairs. Populated synthetic browser checks passed at 360, 390, 768 and 1440px in English and Vietnamese across both themes. The 18 real Supabase cases were skipped because the local stack was unavailable.
+
+## Responsive layout pass (2026-12-20)
+
+- Below 1024px the dashboard uses the menu and bottom tabs without reserving sidebar width. Content grids use the main area's width, not the viewport's width; the balance hero aligns with the other panels.
+- Long transaction titles and amounts stack in narrow lists. The week calendar keeps readable day columns in its own keyboard-scrollable region, and confirmation dialogs fit short viewports.
+- Verified all eight signed-in pages, the three calendar views and sign-in at 320, 390, 768, 1024 and 1366px with synthetic local data. No page-level horizontal overflow remained in that matrix. Lint (excluding the unrelated nested worktree), typecheck, 178 unit/integration tests, production build and 16 Playwright smoke checks passed; 22 Supabase-dependent Playwright cases were skipped because the local stack was unavailable.
 
 ## In progress / pending
 

@@ -23,34 +23,57 @@ export function CashFlowChart({ data }: { data: Point[] }) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{t("noSpending")}</p>;
   }
   return (
-    <div role="img" aria-label={t("cashFlow")} className="h-64 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-          <XAxis
-            dataKey="day"
-            tickFormatter={label}
-            tick={{ fontSize: 11 }}
-            minTickGap={24}
-            stroke="var(--muted-foreground)"
-          />
-          <YAxis
-            tickFormatter={(v: number) => compact(v, locale)}
-            tick={{ fontSize: 11 }}
-            width={48}
-            stroke="var(--muted-foreground)"
-          />
-          <Tooltip
-            formatter={(value, name) => [
-              formatMoney(Number(value ?? 0), locale),
-              name === "income" ? t("income") : t("expense"),
-            ]}
-            contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }}
-          />
-          <Bar dataKey="income" fill="var(--success)" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="expense" fill="var(--destructive)" radius={[3, 3, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <figure className="space-y-4" aria-label={t("cashFlow")}>
+      <figcaption className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="size-2 rounded-xs bg-chart-3" />
+          {t("income")}
+        </span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="size-2 rounded-xs bg-chart-2" />
+          {t("expense")}
+        </span>
+      </figcaption>
+      <div className="h-64 min-w-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis
+              dataKey="day"
+              tickFormatter={label}
+              tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+              minTickGap={24}
+              axisLine={{ stroke: "var(--border)" }}
+              tickLine={false}
+            />
+            <YAxis
+              tickFormatter={(v: number) => compact(v, locale)}
+              tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+              width={48}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              isAnimationActive={false}
+              cursor={{ fill: "var(--muted)" }}
+              formatter={(value, name) => [
+                formatMoney(Number(value ?? 0), locale),
+                name === "income" ? t("income") : t("expense"),
+              ]}
+              contentStyle={{
+                backgroundColor: "var(--popover)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)",
+                color: "var(--popover-foreground)",
+                fontVariantNumeric: "tabular-nums",
+              }}
+              itemStyle={{ color: "var(--popover-foreground)" }}
+            />
+            <Bar dataKey="income" fill="var(--chart-3)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="expense" fill="var(--chart-2)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
   );
 }

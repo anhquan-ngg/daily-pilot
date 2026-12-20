@@ -22,7 +22,7 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/sett
   return (
     <>
       <PageHeader title={t("settings.title")} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 @min-[54rem]/main:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{t("settings.preferences")}</CardTitle>
